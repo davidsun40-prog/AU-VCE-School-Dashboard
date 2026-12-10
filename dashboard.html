@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VCE School Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="data/schools_bundle.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-light: #eff6ff;
+      --gov: #059669;
+      --gov-bg: #ecfdf5;
+      --sel: #2563eb;
+      --sel-bg: #eff6ff;
+      --cath: #d97706;
+      --cath-bg: #fffbeb;
+      --ind: #6d28d9;
+      --ind-bg: #f5f3ff;
+      --warn: #dc2626;
+      --warn-bg: #fef2f2;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 16px 24px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.18);
+    }
+    .header-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+    .subtitle { font-size: 12px; color: #cbd5e1; margin-top: 3px; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 7px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: all 0.15s ease;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-dark { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.25); }
+    .btn-dark:hover { background: rgba(255,255,255,0.22); }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    .container { max-width: 1520px; margin: 0 auto; padding: 16px 20px 40px; }
+
+    .home-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .home-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .home-controls label { font-weight: 600; font-size: 13px; color: var(--muted); }
+    select, input[type="text"], input[type="number"] {
+      padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 13px; background: #fff; color: var(--text);
+    }
+    .zone-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--gov-bg); color: #065f46; border: 1px solid #a7f3d0;
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 13px 16px; box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 23px; font-weight: 800; margin-top: 3px; color: var(--text); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 2px solid var(--border);
+      margin-bottom: 16px; padding-bottom: 0;
+    }
+    .tab-btn {
+      padding: 10px 16px; border: none; background: transparent; cursor: pointer;
+      font-size: 14px; font-weight: 600; color: var(--muted);
+      border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .explorer-charts-layout {
+      display: none; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start;
+    }
+    .explorer-charts-layout.active { display: grid; }
+    .explorer-charts-content { min-width: 0; }
+    @media (max-width: 1040px) { .explorer-charts-layout.active { grid-template-columns: 1fr; } }
+
+    .filter-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px; box-shadow: var(--shadow); position: sticky; top: 12px;
+    }
+    .filter-card h3 { margin: 0 0 12px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .fg { margin-bottom: 12px; }
+    .fg label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    .fg input[type="text"], .fg select { width: 100%; }
+    .fg input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .preset-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+    .chip {
+      padding: 4px 8px; font-size: 11px; font-weight: 600; border-radius: 999px;
+      border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer; color: #334155;
+    }
+    .chip:hover, .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .chk-row { display: flex; align-items: center; gap: 7px; font-size: 12px; margin-bottom: 6px; cursor: pointer; }
+
+    /* Multi-select filter pills */
+    .multi-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .mpill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; font-size: 11.5px; font-weight: 600; border-radius: 6px;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer;
+      transition: all 0.12s; user-select: none;
+    }
+    .mpill:hover { border-color: #94a3b8; background: #f1f5f9; }
+    .mpill.selected { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .mpill.selected.p-gov { background: #059669; border-color: #059669; }
+    .mpill.selected.p-cath { background: #d97706; border-color: #d97706; }
+    .mpill.selected.p-ind { background: #6d28d9; border-color: #6d28d9; }
+    .fg-sub { font-weight: 500; color: var(--muted); font-size: 11px; }
+
+    /* Smart Multi-Select Search (School / Suburb / Postcode) */
+    .search-multi-wrap { position: relative; }
+    .search-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .stag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe;
+    }
+    .stag.t-suburb { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .stag.t-postcode { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .stag button {
+      background: none; border: none; color: inherit; cursor: pointer;
+      font-weight: 800; padding: 0 2px; font-size: 12px; line-height: 1;
+    }
+    .search-dd {
+      position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; z-index: 60;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(15,23,42,0.14); max-height: 290px; display: none;
+      flex-direction: column; overflow: hidden;
+    }
+    .search-dd.open { display: flex; }
+    .dd-tabs {
+      display: flex; gap: 4px; padding: 6px 8px; background: #f8fafc;
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .dd-tab {
+      padding: 2px 7px; border-radius: 5px; border: 1px solid transparent;
+      background: transparent; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .dd-tab.active { background: #fff; color: var(--primary); border-color: #cbd5e1; }
+    .dd-list { overflow-y: auto; max-height: 235px; }
+    .dd-item {
+      padding: 7px 10px; font-size: 12px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      border-bottom: 1px solid #f8fafc;
+    }
+    .dd-item:hover { background: #f1f5f9; }
+    .dd-item.picked { background: #eff6ff; font-weight: 600; }
+    .dd-type { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 1px 5px; border-radius: 4px; background: #f1f5f9; color: #475569; }
+
+    .table-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .table-toolbar {
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: #f8fafc;
+    }
+    .table-wrap { overflow-x: auto; max-height: 75vh; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th {
+      position: sticky; top: 0; z-index: 5; background: #f1f5f9;
+      text-align: left; padding: 9px 10px; font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.04em; color: #475569; border-bottom: 1px solid var(--border);
+      cursor: pointer; white-space: nowrap; user-select: none;
+    }
+    thead th:hover { background: #e2e8f0; }
+    tbody tr { border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: background 0.1s; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody td { padding: 9px 10px; vertical-align: middle; }
+
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+    .b-gov { background: var(--gov-bg); color: var(--gov); }
+    .b-sel { background: var(--sel-bg); color: var(--sel); }
+    .b-cath { background: var(--cath-bg); color: var(--cath); }
+    .b-ind { background: var(--ind-bg); color: var(--ind); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-neutral { background: #f1f5f9; color: #475569; }
+
+    .school-title { font-weight: 700; color: var(--text); font-size: 13.5px; }
+    .school-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .school-website-link { color: #2563eb; font-weight: 600; text-decoration: none; }
+    .school-website-link:hover { text-decoration: underline; }
+    .score-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 40px; padding: 3px 7px; border-radius: 6px; font-weight: 700; font-size: 12.5px;
+    }
+    .trend-up { color: #059669; font-weight: 700; font-size: 11px; }
+    .trend-dn { color: #dc2626; font-weight: 700; font-size: 11px; }
+    .star-btn { background: none; border: none; font-size: 16px; cursor: pointer; padding: 2px; color: #cbd5e1; }
+    .star-btn.starred { color: #eab308; }
+
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 980px) { .charts-grid { grid-template-columns: 1fr; } }
+    .chart-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow);
+    }
+    .chart-card h3 { margin: 0 0 8px; font-size: 15px; }
+    .chart-box { position: relative; height: 370px; }
+
+    .planner-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .planner-controls {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin: 16px 0;
+    }
+    .planner-controls .fg { margin: 0; }
+    .planner-controls input[type="number"], .planner-controls select { width: 100%; }
+    .planner-help { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .planner-message {
+      padding: 12px 14px; border-radius: 8px; background: #f1f5f9;
+      color: #475569; font-size: 13px; margin-top: 12px;
+    }
+    .planner-results { overflow-x: auto; margin-top: 12px; }
+    .planner-results table { min-width: 760px; }
+
+    .compare-wrap {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow-x: auto; padding: 14px;
+    }
+    .compare-table th, .compare-table td { border: 1px solid var(--border); padding: 8px 11px; min-width: 185px; vertical-align: top; }
+    .compare-table th:first-child { min-width: 190px; background: #f8fafc; font-weight: 700; position: sticky; left: 0; z-index: 2; }
+
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+    .guide-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; box-shadow: var(--shadow);
+    }
+    .guide-card h3 { margin: 0 0 8px; font-size: 15px; color: #1e3a8a; }
+
+    /* Modal Dossier */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 1000;
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 12px; max-width: 920px; width: 100%;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      padding: 22px 24px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) { .modal-grid { grid-template-columns: 1fr; } }
+    .box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .box h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #334155; }
+    .pillar-row { margin-bottom: 7px; }
+    .pillar-lbl { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+    .bar-bg { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #0ea5e9); border-radius: 999px; }
+    textarea { width: 100%; min-height: 76px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; font-family: inherit; font-size: 13px; }
+    .link-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>VCE School Dashboard</h1>
+        <div class="subtitle" id="metaSubtitle">Loading dataset...</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-dark" onclick="switchTab('compare')">Compare (<span id="compareCount">0</span>)</button>
+        <button class="btn btn-dark" onclick="exportFilteredCsv()">Export Filtered CSV</button>
+        <button class="btn btn-dark" onclick="exportUserNotes()">Backup Notes</button>
+        <label class="btn btn-dark" style="cursor:pointer;">
+          Restore Notes <input type="file" accept=".json" style="display:none" onchange="importUserNotes(event)" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Home Location & 2027 Zone Finder -->
+    <div class="home-bar">
+      <div class="home-controls">
+        <label for="suburbPreset">Home Reference:</label>
+        <select id="suburbPreset" onchange="applySuburbPreset()">
+          <option value="current" selected>Current Location (GPS)</option>
+          <option value="-37.8136,144.9631,Melbourne CBD">Melbourne CBD (3000)</option>
+          <option value="-37.8190,145.1230,Box Hill">Box Hill (3128)</option>
+          <option value="-37.8780,145.1640,Glen Waverley">Glen Waverley (3150)</option>
+          <option value="-37.8010,145.0830,Balwyn North">Balwyn North (3104)</option>
+          <option value="-37.8070,145.0330,Kew">Kew (3101)</option>
+          <option value="-37.8230,145.0360,Hawthorn">Hawthorn (3122)</option>
+          <option value="-37.9060,145.0020,Brighton">Brighton (3186)</option>
+          <option value="-37.9090,145.0390,McKinnon">McKinnon (3204)</option>
+          <option value="-37.7860,145.1260,Doncaster">Doncaster (3108)</option>
+          <option value="-37.7560,144.9160,Essendon">Essendon (3040)</option>
+          <option value="-37.7670,144.9610,Brunswick">Brunswick (3056)</option>
+          <option value="-37.7990,144.8990,Footscray">Footscray (3011)</option>
+          <option value="-38.0320,145.3460,Berwick">Berwick (3806)</option>
+          <option value="-37.9000,144.6610,Werribee">Werribee (3030)</option>
+          <option value="-38.1430,145.1240,Frankston">Frankston (3199)</option>
+          <option value="custom">Custom Lat / Lon...</option>
+        </select>
+        <input type="number" step="0.0001" id="homeLat" value="-37.8136" style="width:96px" title="Latitude" onchange="updateHomeCoords()" />
+        <input type="number" step="0.0001" id="homeLon" value="144.9631" style="width:96px" title="Longitude" onchange="updateHomeCoords()" />
+        <button class="btn btn-sm btn-primary" onclick="useCurrentLocation()" title="Use browser GPS / current location">&#128205; Use Current Location</button>
+        <span id="geoStatus" style="font-size:12px;color:var(--muted);"></span>
+      </div>
+      <div id="homeZoneResult" class="zone-pill">Checking 2027 Government Zone...</div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="explorer" onclick="switchTab('explorer')">Rankings &amp; Explorer</button>
+      <button class="tab-btn" data-tab="charts" onclick="switchTab('charts')">Fee vs VCE &amp; Trends</button>
+      <button class="tab-btn" data-tab="affordability" onclick="switchTab('affordability')">Smart Recommendation</button>
+      <button class="tab-btn" data-tab="compare" onclick="switchTab('compare')">Side-by-Side Matrix (<span id="compareTabCnt">0</span>)</button>
+      <button class="tab-btn" data-tab="guide" onclick="switchTab('guide')">Study Framework &amp; Guide</button>
+    </div>
+
+    <!-- EXPLORER, CHARTS, AND AFFORDABILITY SHARE FILTERS -->
+    <div id="explorer-charts-layout" class="explorer-charts-layout active">
+      <aside class="filter-card">
+          <h3>
+            <span>Smart Filters <span class="fg-sub">(multi-select)</span></span>
+            <button class="btn btn-sm" onclick="resetFilters()">Reset</button>
+          </h3>
+          <div class="preset-chips">
+            <button class="chip" onclick="applyPreset('all')">All</button>
+            <button class="chip" onclick="applyPreset('near5')">&#128205; Near Me (&le;5km)</button>
+            <button class="chip" onclick="applyPreset('gov_top')">Top Public &amp; Selective</button>
+            <button class="chip" onclick="applyPreset('value')">Best Value</button>
+            <button class="chip" onclick="applyPreset('coed_priv')">Top Co-Ed Private</button>
+            <button class="chip" onclick="applyPreset('ib')">IB Diploma</button>
+            <button class="chip" onclick="applyPreset('starred')">My Shortlist</button>
+          </div>
+
+          <div class="fg">
+            <label>
+              <span>School / Suburb / Postcode</span>
+              <span class="fg-sub" id="lblSearchTags">Multi-select</span>
+            </label>
+            <div class="search-multi-wrap" id="searchMultiWrap">
+              <input type="text" id="fSearch" placeholder="Type or click to multi-select..." autocomplete="off"
+                     onfocus="openSearchDropdown()" oninput="onSearchInput()" />
+              <div class="search-dd" id="searchDropdown">
+                <div class="dd-tabs">
+                  <button type="button" class="dd-tab active" data-scope="all" onclick="setSearchScope('all', this)">All</button>
+                  <button type="button" class="dd-tab" data-scope="school" onclick="setSearchScope('school', this)">Schools</button>
+                  <button type="button" class="dd-tab" data-scope="suburb" onclick="setSearchScope('suburb', this)">Suburbs</button>
+                  <button type="button" class="dd-tab" data-scope="postcode" onclick="setSearchScope('postcode', this)">Postcodes</button>
+                  <button type="button" class="dd-tab" style="margin-left:auto;color:#dc2626;" onclick="closeSearchDropdown()">Done</button>
+                </div>
+                <div class="dd-list" id="searchDropdownList"></div>
+              </div>
+            </div>
+            <div class="search-tags" id="searchTags"></div>
+          </div>
+
+          <div class="fg">
+            <label><span>Near Location Radius <span class="fg-sub" id="lblNearHome"></span></span><span id="lblMaxDist">Any</span></label>
+            <div class="multi-pills" style="margin-bottom:6px;" id="radiusPills">
+              <button type="button" class="mpill selected" data-km="60" onclick="setRadius(60)">Any</button>
+              <button type="button" class="mpill" data-km="2" onclick="setRadius(2)">&le; 2 km</button>
+              <button type="button" class="mpill" data-km="3" onclick="setRadius(3)">&le; 3 km</button>
+              <button type="button" class="mpill" data-km="4" onclick="setRadius(4)">&le; 4 km</button>
+              <button type="button" class="mpill" data-km="5" onclick="setRadius(5)">&le; 5 km</button>
+              <button type="button" class="mpill" data-km="10" onclick="setRadius(10)">&le; 10 km</button>
+              <button type="button" class="mpill" data-km="20" onclick="setRadius(20)">&le; 20 km</button>
+            </div>
+            <input type="range" id="fMaxDist" min="1" max="60" step="1" value="60" oninput="onRadiusSlider()" />
+          </div>
+
+          <div class="fg">
+            <label><span>Sector</span><span class="fg-sub" id="lblSector">All</span></label>
+            <div class="multi-pills" id="grpSector">
+              <button type="button" class="mpill p-gov" data-val="Government" onclick="toggleMulti('sectors','Government',this)">Government</button>
+              <button type="button" class="mpill p-cath" data-val="Catholic" onclick="toggleMulti('sectors','Catholic',this)">Catholic</button>
+              <button type="button" class="mpill p-ind" data-val="Independent" onclick="toggleMulti('sectors','Independent',this)">Independent</button>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label><span>Entry / Zone Type</span><span class="fg-sub" id="lblEntry">All</span></label>
+            <div class="multi-pills" id="grpEntry">
+              <button type="button" class="mpill" data-val="Zoned Government" onclick="toggleMulti('entries','Zoned Government',this)">Zoned Gov</button>
+              <button type="button" class="mpill" data-val="Selective Entry" onclick="toggleMulti('entries','Selective Entry',this)">Selective Exam</button>
+              <button type="button" class="mpill" data-val="Specialist / Selective" onclick="toggleMulti('entries','Specialist / Selective',this)">Specialist</button>
+              <button type="button" class="mpill" data-val="Open / Application" onclick="toggleMulti('entries','Open / Application',this)">Open / Private</button>
+              <button type="button" class="mpill" data-val="Government (Check Zone)" onclick="toggleMulti('entries','Government (Check Zone)',this)">Gov (Check Zone)</button>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label><span>Gender</span><span class="fg-sub" id="lblGender">All</span></label>
+            <div class="multi-pills" id="grpGender">
+              <button type="button" class="mpill" data-val="Co-Ed" onclick="toggleMulti('genders','Co-Ed',this)">Co-Ed</button>
+              <button type="button" class="mpill" data-val="Girls" onclick="toggleMulti('genders','Girls',this)">Girls</button>
+              <button type="button" class="mpill" data-val="Boys" onclick="toggleMulti('genders','Boys',this)">Boys</button>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label><span>Cohort Reliability</span><span class="fg-sub" id="lblRel">1 selected</span></label>
+            <div class="multi-pills" id="grpRel">
+              <button type="button" class="mpill selected" data-val="Established" onclick="toggleMulti('reliabilities','Established',this)">Established</button>
+              <button type="button" class="mpill" data-val="Small Cohort" onclick="toggleMulti('reliabilities','Small Cohort',this)">Small (&le;25)</button>
+              <button type="button" class="mpill" data-val="Emerging / Accelerated Only" onclick="toggleMulti('reliabilities','Emerging / Accelerated Only',this)">Emerging</button>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label><span>Pathways &amp; Features</span><span class="fg-sub" id="lblFeat">Any</span></label>
+            <div class="multi-pills" id="grpFeat">
+              <button type="button" class="mpill" data-val="ib" onclick="toggleMulti('features','ib',this)">Offers IB</button>
+              <button type="button" class="mpill" data-val="vm" onclick="toggleMulti('features','vm',this)">Offers VCE VM</button>
+              <button type="button" class="mpill" data-val="atar26" onclick="toggleMulti('features','atar26',this)">2026 ATAR</button>
+              <button type="button" class="mpill" data-val="fee" onclick="toggleMulti('features','fee',this)">Has Fee Data</button>
+              <button type="button" class="mpill" data-val="starred" onclick="toggleMulti('features','starred',this)">Starred</button>
+            </div>
+          </div>
+
+          <div class="fg">
+            <label><span>Min Median Study Score</span><span id="lblMinMed">Any</span></label>
+            <input type="range" id="fMinMed" min="20" max="37" step="1" value="20" oninput="applyFilters()" />
+          </div>
+          <div class="fg">
+            <label><span>Min 40+ Scores (%)</span><span id="lblMinP40">0%</span></label>
+            <input type="range" id="fMinP40" min="0" max="35" step="1" value="0" oninput="applyFilters()" />
+          </div>
+          <div class="fg">
+            <label><span>Max Annual Tuition Fee</span><span id="lblMaxFee">Any</span></label>
+            <input type="range" id="fMaxFee" min="0" max="50000" step="2500" value="50000" oninput="applyFilters()" />
+          </div>
+      </aside>
+      <div class="explorer-charts-content">
+        <div id="tab-explorer" class="tab-panel active">
+          <section class="table-card">
+          <div class="table-toolbar">
+            <div><strong id="resultCount">0</strong> schools shown <span class="subtitle" style="color:var(--muted);display:inline;">(click any row for full dossier, reviews &amp; notes)</span></div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <label style="font-size:12px;color:var(--muted);font-weight:600;">Sort by:</label>
+              <select id="sortSelect" onchange="setSortFromSelect()">
+                <option value="compositeScore:desc">Composite Score (High → Low)</option>
+                <option value="medianScore:desc">Median Study Score (High → Low)</option>
+                <option value="pct40Plus:desc">% Study Scores 40+ (High → Low)</option>
+                <option value="valueIndex:desc">Value-for-Money Index (High → Low)</option>
+                <option value="s360Score:desc">Schools360 Holistic Rating</option>
+                <option value="year12Fee:asc">Tuition Fee (Low → High)</option>
+                <option value="year12Fee:desc">Tuition Fee (High → Low)</option>
+                <option value="distanceKm:asc">Distance from Home (Nearest)</option>
+                <option value="cohortSize:desc">Cohort Size (Largest)</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th onclick="toggleSort('compositeScore')"># / Composite</th>
+                  <th onclick="toggleSort('name')">School &amp; Profile</th>
+                  <th onclick="toggleSort('medianScore')">VCAA Median</th>
+                  <th onclick="toggleSort('pct40Plus')">40+ %</th>
+                  <th onclick="toggleSort('atar26')">2026 ATAR</th>
+                  <th onclick="toggleSort('s360Score')">S360 Rating</th>
+                  <th onclick="toggleSort('year12Fee')">Yr 12 Fee</th>
+                  <th title="Housing-adjusted for zoned Government schools; hover a value for its basis." onclick="toggleSort('valueIndex')">Value</th>
+                  <th onclick="toggleSort('distanceKm')">Dist</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="schoolsTbody"></tbody>
+            </table>
+          </div>
+          </section>
+        </div>
+        <div id="tab-charts" class="tab-panel">
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3>Annual Tuition Fee vs. VCE Composite Score (Value Frontier)</h3>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Top-left = highest academic performance at lowest cost (Selective &amp; Zoned Government schools).</div>
+              <div class="chart-box"><canvas id="scatterChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <h3>4-Year VCAA Median Study Score Trends (Top &amp; Shortlisted)</h3>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Tracks 2022 → 2025 official VCAA trajectories. Star schools to feature them here!</div>
+              <div class="chart-box"><canvas id="trendChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <h3>Sector Comparison: Median Study Score Distribution</h3>
+              <div class="chart-box"><canvas id="sectorChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+              <h3>Top 15 Value-for-Money Schools</h3>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Zoned Government index = fee-only index × (median across school suburbs ÷ reported school-suburb price, or nearest priced suburb proxy within 5 km). This is not a zone-wide median; other schools retain the fee-based index.</div>
+              <div class="chart-box"><canvas id="valueChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+        <div id="tab-affordability" class="tab-panel">
+          <section class="planner-card">
+            <h2 style="margin:0 0 6px;font-size:19px;">Smart Recommendation</h2>
+            <p class="planner-help" style="margin:0;">
+              Enter gross annual household income and compare annual tuition with a 30-year principal-and-interest mortgage estimate.
+              Tuition recommendations include Catholic and Independent schools only; Government schools are excluded.
+              Mortgage results cover zoned Government schools only. They use the school's suburb price where available, or the nearest different priced school suburb within 5 km as a labelled proxy; neither is a zone-wide median.
+              Recommendations use the active Rankings &amp; Explorer filters. Your inputs are used only on this page; they are not saved or sent to a server.
+            </p>
+
+            <div class="planner-controls">
+              <div class="fg">
+                <label for="affordabilityIncome">Annual household income before tax ($)</label>
+                <input id="affordabilityIncome" type="number" min="1" step="1000" placeholder="e.g. 180000" oninput="renderAffordabilityPlanner()" />
+                <div class="planner-help">Use gross household income for the estimate.</div>
+              </div>
+              <div class="fg">
+                <label for="affordabilityMode">Affordability scenario</label>
+                <select id="affordabilityMode" onchange="renderAffordabilityPlanner()">
+                  <option value="tuition">Annual tuition fee</option>
+                  <option value="mortgage">30-year school-zone mortgage</option>
+                </select>
+              </div>
+              <div class="fg" id="affordabilityFeeYearWrap">
+                <label for="affordabilityFeeYear">Tuition year</label>
+                <select id="affordabilityFeeYear" onchange="renderAffordabilityPlanner()">
+                  <option value="year7" selected>Year 7</option>
+                  <option value="year12">Year 12</option>
+                </select>
+              </div>
+              <div class="fg" id="affordabilityTuitionShareWrap">
+                <label for="affordabilityTuitionShare">Tuition budget (% of income)</label>
+                <input id="affordabilityTuitionShare" type="number" min="0" max="100" step="1" value="10" oninput="renderAffordabilityPlanner()" />
+              </div>
+              <div class="fg" id="affordabilityMortgageShareWrap" style="display:none;">
+                <label for="affordabilityMortgageShare">Mortgage budget (% of income)</label>
+                <input id="affordabilityMortgageShare" type="number" min="0" max="100" step="1" value="30" oninput="renderAffordabilityPlanner()" />
+              </div>
+              <div class="fg" id="affordabilityMortgageRateWrap" style="display:none;">
+                <label for="affordabilityMortgageRate">Annual interest rate (%)</label>
+                <input id="affordabilityMortgageRate" type="number" min="0" max="20" step="0.1" value="6" oninput="renderAffordabilityPlanner()" />
+              </div>
+              <div class="fg" id="affordabilityDepositWrap" style="display:none;">
+                <label for="affordabilityDeposit">Deposit (% of median price)</label>
+                <input id="affordabilityDeposit" type="number" min="0" max="100" step="1" value="20" oninput="renderAffordabilityPlanner()" />
+              </div>
+              <div class="fg">
+                <label for="affordabilityPerformanceWeight">VCE performance weight (%)</label>
+                <input id="affordabilityPerformanceWeight" type="number" min="0" max="100" step="5" value="60" oninput="renderAffordabilityPlanner()" />
+              </div>
+              <div class="fg">
+                <label for="affordabilityWeight">Affordability weight (%)</label>
+                <input id="affordabilityWeight" type="number" min="0" max="100" step="5" value="20" oninput="renderAffordabilityPlanner()" />
+                <div class="planner-help" id="affordabilityWeightSummary">60% performance · 20% affordability · 20% value</div>
+                <div class="planner-help">The remaining weight goes to value; the first two weights must total 100% or less.</div>
+              </div>
+            </div>
+
+            <div class="planner-help">
+              Recommendations are limited to schools within your selected budget, then ranked by VCE performance, affordability (lower annual cost as a share of income is better), and value-index percentiles using the weights above.
+              Default budget limits (10% tuition, 30% mortgage) are adjustable planning assumptions, not financial advice or a lender's affordability decision.
+              Mortgage estimates assume a 30-year term and exclude taxes, insurance, maintenance, fees and other debts. Tuition is compared using the selected year's annual fee; other school costs are excluded.
+            </div>
+            <div id="affordabilityResults" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: COMPARE -->
+    <div id="tab-compare" class="tab-panel">
+      <div class="compare-wrap" id="compareContainer"></div>
+    </div>
+
+    <!-- TAB 5: GUIDE -->
+    <div id="tab-guide" class="tab-panel">
+      <div class="guide-grid">
+        <div class="guide-card">
+          <h3>1. Interpreting VCE Results (VCAA vs ATAR)</h3>
+          <p><strong>Median Study Score (State avg = 30):</strong> Represents the middle subject score. Top schools sit at 34–37. Note that a 1-point difference (e.g., 34 vs 35) is meaningful across hundreds of scores.</p>
+          <p><strong>% of Study Scores 40+:</strong> A study score of 40+ puts a student in roughly the top 8–9% of the state in that subject. High 40+ % (25%+) indicates deep high-achiever culture.</p>
+          <p><strong>VTAC Tertiary Application %:</strong> Check what proportion apply for university. Some schools have strong VET/VCE VM pathways alongside VCE.</p>
+        </div>
+        <div class="guide-card">
+          <h3>2. Watch Out for Cohort Size &amp; Emerging Traps</h3>
+          <p><strong>Small Cohorts (&le;25 students):</strong> One or two exceptional or struggling students can swing a small school's median by 3–5 points year to year. Always inspect the 4-year trend (2022–2025).</p>
+          <p><strong>Emerging / Accelerated-Only Cohorts:</strong> Newly opened schools whose Year 11 students sit only 1–2 accelerated Unit 3/4 subjects (and have no Year 12 VTAC data yet) can temporarily post artificially high 40+ % or medians.</p>
+        </div>
+        <div class="guide-card">
+          <h3>3. Selective Entry vs. Zoned Value-Add</h3>
+          <p><strong>Selective Government Schools</strong> (Melbourne High, Mac.Robertson, Nossal, Suzanne Cory) admit the top ~5% via Year 8 entrance exams — so their 36–37 medians reflect both peer effects and pre-selection.</p>
+          <p><strong>Zoned Public Stars</strong> (e.g., Balwyn, Glen Waverley, McKinnon, Box Hill, Camberwell, Melbourne Girls' College) have open neighborhood intakes yet still hit 32–34 medians — strong indicators of teaching &amp; culture.</p>
+        </div>
+        <div class="guide-card">
+          <h3>4. True Total Cost of Private Tuition</h3>
+          <p>Advertised Year 12 fees ($30k–$47k/yr) rarely tell the whole story. Factor in: <strong>Year 7–12 cumulative cost</strong> (~$180k–$270k per child), annual fee inflation (~4–6%/yr), non-refundable enrolment/capital levies ($1,500–$4,000), laptops, uniforms, and compulsory camps/music tours.</p>
+          <p>Compare that against buying inside a high-performing <strong>2027 Government Zone</strong> or targeting academic/music scholarships (typically open 12–18 months ahead).</p>
+        </div>
+        <div class="guide-card">
+          <h3>5. Curriculum, Breadth &amp; Pathways</h3>
+          <p><strong>Subject Breadth:</strong> Larger schools (35–65+ VCE studies) let students pick niche languages, Specialist Maths, Physics, or Extension programs without timetable clashes.</p>
+          <p><strong>IB Diploma vs VCE:</strong> Several top Melbourne schools offer the International Baccalaureate (IB), which suits all-rounders strong across 6 subjects + Theory of Knowledge + Extended Essay, while VCE allows heavier STEM or Humanities specialization.</p>
+        </div>
+        <div class="guide-card">
+          <h3>6. Wellbeing, Culture, Gender &amp; Commute</h3>
+          <p><strong>Commute Tax:</strong> A 50-minute each-way commute costs ~8+ hours/week during crucial Year 11–12 study periods. Use the Distance filter &amp; check train/tram lines.</p>
+          <p><strong>Wellbeing &amp; Reviews:</strong> Balance academic metrics with Schools360 Wellbeing/Environment scores, Google Reviews, local parent commentary (Homely/Reddit), and physical Open Days to judge pastoral care and pressure levels.</p>
+        </div>
+        <div class="guide-card">
+          <h3>7. Smart Recommendation: Eligibility &amp; Budget</h3>
+          <p><strong>Gross annual household income:</strong> Enter income before tax. The planner does not estimate take-home pay or tax and uses the income only in this page.</p>
+          <p><strong>Annual tuition fee:</strong> Includes Catholic and Independent schools only, using the selected Year 7 or Year 12 annual fee. Government schools are excluded; schools without a fee for the selected year are also excluded. This is one year's fee, not the total cost of schooling.</p>
+          <p><strong>30-year school-zone mortgage:</strong> Includes Zoned Government schools only. The active Rankings &amp; Explorer filters apply to both scenarios.</p>
+          <p><strong>Annual budget:</strong> Gross income × the selected budget percentage. The default is 10% for tuition and 30% for mortgage payments. This is a hard affordability cutoff; only schools whose estimated annual cost is at or below it are ranked. It is a planning assumption, not a financial or lending assessment.</p>
+        </div>
+        <div class="guide-card">
+          <h3>8. Mortgage Estimate</h3>
+          <p><strong>House-price source:</strong> Uses the reported median house-sale price for the school's suburb. If unavailable, it uses the nearest different school suburb with a reported price within 5 km and labels it as a proxy. Neither figure is a school-zone median. The reported period and sales count are shown in the school's data.</p>
+          <p><strong>Loan principal:</strong> House price × (1 − deposit percentage). Defaults are a 20% deposit, 6% annual interest, and 30 years (360 monthly payments).</p>
+          <p><strong>Monthly principal-and-interest payment:</strong> For a non-zero monthly rate <em>r</em>, payment = principal × <em>r</em> ÷ [1 − (1 + <em>r</em>)<sup>−360</sup>], where <em>r</em> = annual interest rate ÷ 12. At 0% interest, principal is divided by 360. The annual mortgage cost is the monthly payment × 12.</p>
+          <p>The estimate excludes taxes, insurance, maintenance, transaction costs, fees, other debts, and changes in interest rates.</p>
+        </div>
+        <div class="guide-card">
+          <h3>9. VCE Composite &amp; Value Index</h3>
+          <p><strong>VCAA Median:</strong> The school's reported median VCE study score for the latest available year; it is a separate raw result, not the planner's final recommendation score.</p>
+          <p><strong>VCE Composite:</strong> First builds an academic score from 45% normalized median study score, 35% normalized share of study scores at 40+, 10% VTAC application rate, and 10% completion rate. The median is scaled as ((median − 20) ÷ 18) × 100 and capped at 0–100; the 40+ share is scaled as (percentage ÷ 40) × 100 and capped at 0–100. If the 40+ share is missing, the normalized median is used instead. Missing VTAC or completion data use 75% or 95%, respectively. When available, the final composite is 65% academic score + 35% Schools360 score; otherwise it uses the available component. Non-established cohorts receive an 18-point penalty (minimum 0). The result is rounded to one decimal.</p>
+          <p><strong>Value Index:</strong> The fee-based baseline is Composite Score ÷ ((effective annual fee + $3,000) ÷ $10,000). The effective fee is Year 12 if available, otherwise Year 7; Government schools use a $1,000 internal baseline fee, not an actual tuition charge. For Zoned Government schools, the baseline is multiplied by (Melbourne school-suburb benchmark median ÷ the school's suburb median). A labelled nearby-suburb proxy may supply the latter when needed. Higher local housing prices therefore reduce the adjusted index. Other schools retain the fee-based baseline.</p>
+        </div>
+        <div class="guide-card">
+          <h3>10. Affordability Score &amp; Recommendation</h3>
+          <p><strong>% gross income:</strong> Estimated annual tuition or mortgage cost ÷ gross annual household income × 100. Lower is more affordable.</p>
+          <p><strong>Recommendation score:</strong> Among schools that pass the budget and have both a VCE Composite and Value Index, the planner converts VCE Composite, Value Index, and % gross income into percentile ranks within that filtered group. Higher VCE and Value percentiles are better; the affordability score is the inverse of the cost-share percentile, so a lower cost share scores higher. Ties use a mid-rank. If only one school is ranked, each percentile is 100.</p>
+          <p><strong>Weighted total:</strong> VCE percentile × VCE performance weight + affordability percentile × affordability weight + Value Index percentile × remaining value weight. Defaults are 60% / 20% / 20%; the value weight is whatever remains after the other two. These weights change ranking, not the budget cutoff. The planner displays at most the top 20; distance is shown for reference and affects eligibility only when a distance filter is active.</p>
+          <p>Schools missing the selected tuition fee, mortgage price basis, VCE Composite, or Value Index may be excluded. The summary above the results reports exclusions and schools that exceed the budget.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHOOL DOSSIER MODAL -->
+  <div class="modal-backdrop" id="dossierModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="dossierContent"></div>
+  </div>
+
+<script>
+const DATA = window.__SCHOOLS_DATA__ || { meta: {}, schools: [] };
+const ZONES = window.__ZONES_GEOJSON__ || null;
+const ALL_SCHOOLS = DATA.schools || [];
+
+let HOME = {
+  lat: DATA.meta?.homeDefault?.lat ?? -37.8136,
+  lon: DATA.meta?.homeDefault?.lon ?? 144.9631,
+  name: DATA.meta?.homeDefault?.name ?? "Melbourne CBD"
+};
+
+let state = {
+  filtered: [],
+  sortCol: "compositeScore",
+  sortDir: "desc",
+  compareIds: JSON.parse(localStorage.getItem("vce_compare_ids") || "[]"),
+  notes: JSON.parse(localStorage.getItem("vce_school_notes") || "{}"),
+  filters: {
+    sectors: new Set(),
+    entries: new Set(),
+    genders: new Set(),
+    reliabilities: new Set(["Established"]),
+    features: new Set(),
+    searchTags: [], // { type: 'school'|'suburb'|'postcode', value: string, label: string }
+    searchScope: "all"
+  }
+};
+
+let searchCatalog = { schools: [], suburbs: [], postcodes: [] };
+
+let charts = {};
+let homeLocationRequestId = 0;
+
+function esc(s) {
+  if (s === null || s === undefined) return "";
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function fmtMoney(v) {
+  if (v === null || v === undefined || isNaN(v)) return "—";
+  return "$" + Math.round(v).toLocaleString("en-AU");
+}
+
+function getValueIndexBasis(s) {
+  const housing = DATA.meta?.housePriceData || {};
+  if (s.housingAdjustmentApplied) {
+    const priceBasis = s.suburbHousePriceProxySuburb
+      ? `${s.suburbHousePriceProxySuburb} median as a proxy for ${s.suburb} (${s.suburbHousePriceProxyDistanceKm ?? "nearby"} km away)`
+      : `${s.suburb} median`;
+    return `Housing-adjusted using ${priceBasis}: ${fmtMoney(s.suburbHousePriceMedian)} (${s.suburbHousePricePeriod || housing.period || "latest report"}) against the Melbourne school-suburb benchmark ${fmtMoney(housing.benchmarkMedian)}.`;
+  }
+  if (s.sector === "Government" && s.entryType === "Zoned Government") {
+    if (s.valueIndexBase == null) {
+      return "Value index unavailable because performance or fee data is missing.";
+    }
+    if (s.suburbHousePriceMedian == null || housing.benchmarkMedian == null) {
+      return `Housing-adjusted index unavailable: no suburb median or nearby priced suburb within 5 km was available for ${s.suburb || "this school"}.`;
+    }
+  }
+  return "Fee-based index; housing adjustment is only applied to zoned Government schools.";
+}
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+}
+
+// Point-in-polygon ray casting for GeoJSON Polygon / MultiPolygon
+function pointInRing(lon, lat, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1];
+    const xj = ring[j][0], yj = ring[j][1];
+    const intersect = ((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function pointInGeometry(lon, lat, geom) {
+  if (!geom) return false;
+  if (geom.type === "Polygon") {
+    if (!pointInRing(lon, lat, geom.coordinates[0])) return false;
+    for (let h = 1; h < geom.coordinates.length; h++) {
+      if (pointInRing(lon, lat, geom.coordinates[h])) return false;
+    }
+    return true;
+  }
+  if (geom.type === "MultiPolygon") {
+    for (const poly of geom.coordinates) {
+      if (pointInRing(lon, lat, poly[0])) {
+        let inHole = false;
+        for (let h = 1; h < poly.length; h++) {
+          if (pointInRing(lon, lat, poly[h])) { inHole = true; break; }
+        }
+        if (!inHole) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function findHomeZone(lat, lon) {
+  if (!ZONES || !ZONES.features) return null;
+  for (const f of ZONES.features) {
+    if (pointInGeometry(lon, lat, f.geometry)) {
+      return f.properties?.School_Name || null;
+    }
+  }
+  return null;
+}
+
+function recalcDistancesAndZone() {
+  for (const s of ALL_SCHOOLS) {
+    if (s.lat != null && s.lon != null) {
+      s.distanceKm = haversineKm(HOME.lat, HOME.lon, s.lat, s.lon);
+    }
+  }
+  const nearEl = document.getElementById("lblNearHome");
+  if (nearEl) nearEl.textContent = `(${HOME.name})`;
+  const zonedName = findHomeZone(HOME.lat, HOME.lon);
+  const el = document.getElementById("homeZoneResult");
+  if (zonedName) {
+    const match = ALL_SCHOOLS.find(x => x.name.toLowerCase() === zonedName.toLowerCase());
+    const extra = match ? ` (VCAA Med: ${match.medianScore ?? '—'}, ${match.distanceKm ?? '—'} km)` : "";
+    el.innerHTML = `2027 Gov Zone: <strong>${esc(zonedName)}</strong>${esc(extra)}`;
+    el.style.background = "var(--gov-bg)";
+    el.style.color = "#065f46";
+  } else {
+    el.innerHTML = `2027 Gov Zone: Outside metro polygon / check FindMySchool`;
+    el.style.background = "#f1f5f9";
+    el.style.color = "#475569";
+  }
+}
+
+function useCurrentLocation(autoRadiusKm) {
+  const requestId = ++homeLocationRequestId;
+  const geoEl = document.getElementById("geoStatus");
+  if (!navigator.geolocation) {
+    document.getElementById("suburbPreset").value = "custom";
+    geoEl.textContent = "Geolocation not supported in this browser; select a suburb or enter coordinates.";
+    return;
+  }
+  geoEl.textContent = "Locating...";
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      if (requestId !== homeLocationRequestId) return;
+      HOME.lat = Math.round(pos.coords.latitude * 10000) / 10000;
+      HOME.lon = Math.round(pos.coords.longitude * 10000) / 10000;
+      HOME.name = "My Location";
+      document.getElementById("homeLat").value = HOME.lat;
+      document.getElementById("homeLon").value = HOME.lon;
+      document.getElementById("suburbPreset").value = "current";
+      geoEl.textContent = `Located (${HOME.lat}, ${HOME.lon})`;
+      recalcDistancesAndZone();
+      if (autoRadiusKm) setRadius(autoRadiusKm);
+      else applyFilters();
+    },
+    (err) => {
+      if (requestId !== homeLocationRequestId) return;
+      document.getElementById("suburbPreset").value = "custom";
+      geoEl.textContent = `Location unavailable (${err.message}). Select a suburb or enter coordinates.`;
+      if (autoRadiusKm) setRadius(autoRadiusKm);
+    },
+    { enableHighAccuracy: false, timeout: 8000 }
+  );
+}
+
+function setRadius(km) {
+  document.getElementById("fMaxDist").value = km;
+  syncRadiusPills(km);
+  applyFilters();
+}
+
+function onRadiusSlider() {
+  const km = parseInt(document.getElementById("fMaxDist").value, 10);
+  syncRadiusPills(km);
+  applyFilters();
+}
+
+function syncRadiusPills(km) {
+  document.querySelectorAll("#radiusPills .mpill").forEach(btn => {
+    btn.classList.toggle("selected", parseInt(btn.dataset.km, 10) === km);
+  });
+}
+
+function buildSearchCatalog() {
+  const subMap = new Map();
+  const pcMap = new Map();
+  const schList = [];
+  for (const s of ALL_SCHOOLS) {
+    schList.push({
+      type: "school",
+      value: s.id,
+      name: s.name,
+      suburb: s.suburb || "",
+      postcode: s.postcode || "",
+      label: s.name,
+      sublabel: `${s.suburb || ""} ${s.postcode || ""} · ${s.sector}`
+    });
+    if (s.suburb) {
+      const k = s.suburb.toLowerCase();
+      if (!subMap.has(k)) subMap.set(k, { type: "suburb", value: k, label: s.suburb, count: 0, postcodes: new Set() });
+      const it = subMap.get(k);
+      it.count++;
+      if (s.postcode) it.postcodes.add(String(s.postcode));
+    }
+    if (s.postcode) {
+      const p = String(s.postcode);
+      if (!pcMap.has(p)) pcMap.set(p, { type: "postcode", value: p, label: p, count: 0, suburbs: new Set() });
+      const it = pcMap.get(p);
+      it.count++;
+      if (s.suburb) it.suburbs.add(s.suburb);
+    }
+  }
+  searchCatalog.schools = schList.sort((a,b) => a.name.localeCompare(b.name));
+  searchCatalog.suburbs = [...subMap.values()].sort((a,b) => a.label.localeCompare(b.label)).map(x => ({
+    ...x, sublabel: `${x.count} school${x.count>1?"s":""} · ${[...x.postcodes].slice(0,2).join(", ")}`
+  }));
+  searchCatalog.postcodes = [...pcMap.values()].sort((a,b) => a.label.localeCompare(b.label)).map(x => ({
+    ...x, sublabel: `${x.count} school${x.count>1?"s":""} · ${[...x.suburbs].slice(0,3).join(", ")}`
+  }));
+}
+
+function openSearchDropdown() {
+  document.getElementById("searchDropdown").classList.add("open");
+  renderSearchDropdown();
+}
+
+function closeSearchDropdown() {
+  document.getElementById("searchDropdown").classList.remove("open");
+}
+
+function setSearchScope(scope, btn) {
+  state.filters.searchScope = scope;
+  document.querySelectorAll("#searchDropdown .dd-tab").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderSearchDropdown();
+}
+
+function onSearchInput() {
+  openSearchDropdown();
+  applyFilters();
+}
+
+function renderSearchDropdown() {
+  const q = document.getElementById("fSearch").value.trim().toLowerCase();
+  const scope = state.filters.searchScope;
+  const listEl = document.getElementById("searchDropdownList");
+  const isPicked = (type, val) => state.filters.searchTags.some(t => t.type === type && t.value === val);
+
+  let items = [];
+  if (scope === "all" || scope === "suburb") {
+    const subs = searchCatalog.suburbs.filter(x => !q || x.label.toLowerCase().includes(q) || x.sublabel.toLowerCase().includes(q));
+    items.push(...subs.slice(0, scope === "suburb" ? 80 : 12));
+  }
+  if (scope === "all" || scope === "postcode") {
+    const pcs = searchCatalog.postcodes.filter(x => !q || x.label.includes(q) || x.sublabel.toLowerCase().includes(q));
+    items.push(...pcs.slice(0, scope === "postcode" ? 80 : 12));
+  }
+  if (scope === "all" || scope === "school") {
+    const schs = searchCatalog.schools.filter(x => !q || x.name.toLowerCase().includes(q) || x.suburb.toLowerCase().includes(q) || x.postcode.includes(q));
+    items.push(...schs.slice(0, scope === "school" ? 80 : 15));
+  }
+
+  if (!items.length) {
+    listEl.innerHTML = `<div style="padding:12px;color:var(--muted);font-size:12px;">No matching schools, suburbs, or postcodes.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = items.map((it, idx) => {
+    const picked = isPicked(it.type, it.value);
+    const typeLbl = it.type === "school" ? "School" : (it.type === "suburb" ? "Suburb" : "Postcode");
+    return `<div class="dd-item ${picked ? "picked" : ""}" data-dd-idx="${idx}" data-type="${esc(it.type)}" data-val="${esc(it.value)}" data-lbl="${esc(it.label)}">
+      <div style="min-width:0;">
+        <div>${picked ? "&#10003; " : ""}${esc(it.label)}</div>
+        <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.sublabel)}</div>
+      </div>
+      <span class="dd-type">${typeLbl}</span>
+    </div>`;
+  }).join("");
+}
+
+function toggleSearchTag(type, value, label) {
+  const idx = state.filters.searchTags.findIndex(t => t.type === type && t.value === value);
+  if (idx >= 0) {
+    state.filters.searchTags.splice(idx, 1);
+  } else {
+    state.filters.searchTags.push({ type, value, label });
+    document.getElementById("fSearch").value = "";
+  }
+  renderSearchTags();
+  renderSearchDropdown();
+  applyFilters();
+}
+
+function removeSearchTag(idx) {
+  state.filters.searchTags.splice(idx, 1);
+  renderSearchTags();
+  renderSearchDropdown();
+  applyFilters();
+}
+
+function clearSearchTags() {
+  state.filters.searchTags = [];
+  document.getElementById("fSearch").value = "";
+  renderSearchTags();
+  renderSearchDropdown();
+  applyFilters();
+}
+
+function renderSearchTags() {
+  const tags = state.filters.searchTags;
+  document.getElementById("lblSearchTags").textContent = tags.length ? `${tags.length} selected` : "Multi-select";
+  const box = document.getElementById("searchTags");
+  if (!tags.length) { box.innerHTML = ""; return; }
+  box.innerHTML = tags.map((t, i) => {
+    const cls = t.type === "suburb" ? "t-suburb" : (t.type === "postcode" ? "t-postcode" : "");
+    const pref = t.type === "school" ? "" : (t.type === "suburb" ? "Suburb: " : "Postcode: ");
+    return `<span class="stag ${cls}">${pref}${esc(t.label)} <button type="button" onclick="removeSearchTag(${i})" title="Remove">&times;</button></span>`;
+  }).join("") + `<button type="button" class="btn btn-sm" style="padding:1px 6px;font-size:10px;" onclick="clearSearchTags()">Clear</button>`;
+}
+
+function toggleMulti(groupKey, val, btn) {
+  const set = state.filters[groupKey];
+  if (set.has(val)) set.delete(val);
+  else set.add(val);
+  syncMultiGroupUI();
+  applyFilters();
+}
+
+function syncMultiGroupUI() {
+  const map = [
+    ["sectors", "grpSector", "lblSector", "All"],
+    ["entries", "grpEntry", "lblEntry", "All"],
+    ["genders", "grpGender", "lblGender", "All"],
+    ["reliabilities", "grpRel", "lblRel", "All"],
+    ["features", "grpFeat", "lblFeat", "Any"]
+  ];
+  for (const [key, grpId, lblId, emptyTxt] of map) {
+    const set = state.filters[key];
+    document.querySelectorAll(`#${grpId} .mpill`).forEach(b => {
+      b.classList.toggle("selected", set.has(b.dataset.val));
+    });
+    document.getElementById(lblId).textContent = set.size ? `${set.size} selected` : emptyTxt;
+  }
+}
+
+function applySuburbPreset() {
+  const val = document.getElementById("suburbPreset").value;
+  if (val === "current") {
+    useCurrentLocation();
+    return;
+  }
+  homeLocationRequestId++;
+  if (val === "custom") {
+    document.getElementById("geoStatus").textContent = "Enter custom coordinates.";
+    return;
+  }
+  const [lat, lon, name] = val.split(",");
+  HOME.lat = parseFloat(lat);
+  HOME.lon = parseFloat(lon);
+  HOME.name = name;
+  document.getElementById("homeLat").value = HOME.lat;
+  document.getElementById("homeLon").value = HOME.lon;
+  document.getElementById("geoStatus").textContent = `Using ${HOME.name}`;
+  recalcDistancesAndZone();
+  applyFilters();
+}
+
+function updateHomeCoords() {
+  homeLocationRequestId++;
+  const lat = parseFloat(document.getElementById("homeLat").value);
+  const lon = parseFloat(document.getElementById("homeLon").value);
+  if (isNaN(lat) || isNaN(lon)) return;
+  HOME.lat = lat; HOME.lon = lon; HOME.name = "Custom Pin";
+  document.getElementById("suburbPreset").value = "custom";
+  document.getElementById("geoStatus").textContent = "Using custom coordinates.";
+  recalcDistancesAndZone();
+  applyFilters();
+}
+
+function getEffectiveFee(s) {
+  if (s.year12Fee != null) return s.year12Fee;
+  if (s.year7Fee != null) return s.year7Fee;
+  if (s.sector === "Government") return 0;
+  return null;
+}
+
+function getSortValue(s, col) {
+  if (col === "atar26") return s.vce2026?.MedianAtar ?? null;
+  if (col === "year12Fee") return getEffectiveFee(s);
+  return s[col] ?? null;
+}
+
+function applyFilters() {
+  const q = document.getElementById("fSearch").value.trim().toLowerCase();
+  const { sectors, entries, genders, reliabilities, features, searchTags } = state.filters;
+  const minMed = parseInt(document.getElementById("fMinMed").value, 10);
+  const minP40 = parseInt(document.getElementById("fMinP40").value, 10);
+  const maxFee = parseInt(document.getElementById("fMaxFee").value, 10);
+  const maxDist = parseInt(document.getElementById("fMaxDist").value, 10);
+
+  document.getElementById("lblMinMed").textContent = minMed <= 20 ? "Any" : `${minMed}+`;
+  document.getElementById("lblMinP40").textContent = `${minP40}%+`;
+  document.getElementById("lblMaxFee").textContent = maxFee >= 50000 ? "Any" : (maxFee === 0 ? "$0 (Gov)" : `≤ ${fmtMoney(maxFee)}`);
+  document.getElementById("lblMaxDist").textContent = maxDist >= 60 ? "Any" : `≤ ${maxDist} km`;
+
+  const schoolTags = searchTags.filter(t => t.type === "school").map(t => t.value);
+  const suburbTags = searchTags.filter(t => t.type === "suburb").map(t => t.value);
+  const postcodeTags = searchTags.filter(t => t.type === "postcode").map(t => t.value);
+
+  state.filtered = ALL_SCHOOLS.filter(s => {
+    if (searchTags.length > 0) {
+      const hitSchool = schoolTags.includes(s.id);
+      const hitSuburb = s.suburb && suburbTags.includes(s.suburb.toLowerCase());
+      const hitPost = s.postcode && postcodeTags.includes(String(s.postcode));
+      if (!hitSchool && !hitSuburb && !hitPost) return false;
+    }
+    if (q) {
+      const hay = `${s.name} ${s.suburb} ${s.postcode || ""} ${s.lga || ""} ${s.affiliation || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (sectors.size > 0 && !sectors.has(s.sector)) return false;
+    if (entries.size > 0 && !entries.has(s.entryType)) return false;
+    if (genders.size > 0 && !genders.has(s.gender)) return false;
+    if (reliabilities.size > 0 && !reliabilities.has(s.cohortReliability)) return false;
+
+    if (features.has("ib") && !s.offersIB) return false;
+    if (features.has("vm") && !s.offersVM) return false;
+    if (features.has("atar26") && !s.vce2026) return false;
+    if (features.has("fee") && s.year12Fee == null && s.year7Fee == null) return false;
+    if (features.has("starred") && !state.notes[s.id]?.starred) return false;
+
+    if (minMed > 20 && (s.medianScore == null || s.medianScore < minMed)) return false;
+    if (minP40 > 0 && (s.pct40Plus == null || s.pct40Plus < minP40)) return false;
+    if (maxFee < 50000) {
+      const f = getEffectiveFee(s);
+      if (f === null || f > maxFee) return false;
+    }
+    if (maxDist < 60 && (s.distanceKm == null || s.distanceKm > maxDist)) return false;
+    return true;
+  });
+
+  sortFiltered();
+  renderTable();
+  renderKpis();
+  if (document.getElementById("tab-charts").classList.contains("active")) renderCharts();
+  if (document.getElementById("tab-affordability").classList.contains("active")) renderAffordabilityPlanner();
+}
+
+function sortFiltered() {
+  const { sortCol, sortDir } = state;
+  const mult = sortDir === "asc" ? 1 : -1;
+  state.filtered.sort((a, b) => {
+    const va = getSortValue(a, sortCol);
+    const vb = getSortValue(b, sortCol);
+    if (va === null && vb === null) return 0;
+    if (va === null) return 1;
+    if (vb === null) return -1;
+    if (typeof va === "string") return va.localeCompare(vb) * mult;
+    return (va - vb) * mult;
+  });
+}
+
+function toggleSort(col) {
+  if (state.sortCol === col) {
+    state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+  } else {
+    state.sortCol = col;
+    state.sortDir = (col === "name" || col === "distanceKm" || col === "year12Fee") ? "asc" : "desc";
+  }
+  const sel = document.getElementById("sortSelect");
+  const key = `${state.sortCol}:${state.sortDir}`;
+  if ([...sel.options].some(o => o.value === key)) sel.value = key;
+  sortFiltered();
+  renderTable();
+}
+
+function setSortFromSelect() {
+  const [col, dir] = document.getElementById("sortSelect").value.split(":");
+  state.sortCol = col; state.sortDir = dir;
+  sortFiltered();
+  renderTable();
+}
+
+function resetFilters() {
+  document.getElementById("fSearch").value = "";
+  state.filters.sectors = new Set();
+  state.filters.entries = new Set();
+  state.filters.genders = new Set();
+  state.filters.reliabilities = new Set(["Established"]);
+  state.filters.features = new Set();
+  state.filters.searchTags = [];
+  document.getElementById("fMinMed").value = 20;
+  document.getElementById("fMinP40").value = 0;
+  document.getElementById("fMaxFee").value = 50000;
+  document.getElementById("fMaxDist").value = 60;
+  syncRadiusPills(60);
+  syncMultiGroupUI();
+  renderSearchTags();
+  state.sortCol = "compositeScore"; state.sortDir = "desc";
+  document.getElementById("sortSelect").value = "compositeScore:desc";
+  applyFilters();
+}
+
+function applyPreset(name) {
+  resetFilters();
+  if (name === "near5") {
+    state.sortCol = "distanceKm"; state.sortDir = "asc";
+    document.getElementById("sortSelect").value = "distanceKm:asc";
+    useCurrentLocation(5);
+    return;
+  } else if (name === "gov_top") {
+    state.filters.sectors.add("Government");
+    document.getElementById("fMinMed").value = 31;
+  } else if (name === "value") {
+    state.sortCol = "valueIndex"; state.sortDir = "desc";
+    document.getElementById("sortSelect").value = "valueIndex:desc";
+    document.getElementById("fMinMed").value = 30;
+  } else if (name === "coed_priv") {
+    state.filters.sectors.add("Independent");
+    state.filters.genders.add("Co-Ed");
+  } else if (name === "ib") {
+    state.filters.features.add("ib");
+  } else if (name === "starred") {
+    state.filters.features.add("starred");
+    state.filters.reliabilities.clear();
+  }
+  syncMultiGroupUI();
+  applyFilters();
+}
+
+function sectorBadge(s) {
+  if (s.entryType === "Selective Entry") return `<span class="badge b-sel">Gov Selective</span>`;
+  if (s.entryType === "Specialist / Selective") return `<span class="badge b-sel">Gov Specialist</span>`;
+  if (s.sector === "Government") return `<span class="badge b-gov">Gov Zoned</span>`;
+  if (s.sector === "Catholic") return `<span class="badge b-cath">Catholic</span>`;
+  return `<span class="badge b-ind">Independent</span>`;
+}
+
+function scoreColor(v) {
+  if (v == null) return "background:#f1f5f9;color:#64748b;";
+  if (v >= 80) return "background:#dcfce7;color:#166534;";
+  if (v >= 65) return "background:#dbeafe;color:#1e40af;";
+  if (v >= 50) return "background:#fef9c3;color:#854d0e;";
+  return "background:#f1f5f9;color:#475569;";
+}
+
+function renderKpis() {
+  const f = state.filtered;
+  const meds = f.map(x => x.medianScore).filter(x => x != null);
+  const avgMed = meds.length ? (meds.reduce((a,b) => a+b, 0) / meds.length).toFixed(1) : "—";
+  const topMed = meds.length ? Math.max(...meds) : "—";
+  const bestVal = [...f].filter(x => x.valueIndex != null && x.cohortReliability === "Established")
+    .sort((a,b) => b.valueIndex - a.valueIndex)[0];
+  const count26 = f.filter(x => x.vce2026 != null).length;
+  const starredCnt = ALL_SCHOOLS.filter(x => state.notes[x.id]?.starred).length;
+
+  document.getElementById("kpiGrid").innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Matching Schools</div>
+      <div class="kpi-val">${f.length} <span style="font-size:13px;font-weight:500;color:var(--muted)">/ ${ALL_SCHOOLS.length}</span></div>
+      <div class="kpi-sub">${f.filter(x=>x.sector==='Government').length} Gov · ${f.filter(x=>x.sector==='Catholic').length} Cath · ${f.filter(x=>x.sector==='Independent').length} Ind</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">VCAA Median Study Score</div>
+      <div class="kpi-val">${avgMed} <span style="font-size:13px;font-weight:500;color:var(--muted)">avg</span></div>
+      <div class="kpi-sub">Peak in view: <strong>${topMed}</strong> (State baseline = 30)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Best Value-for-Money</div>
+      <div class="kpi-val" style="font-size:17px;line-height:1.25;">${bestVal ? esc(bestVal.name) : "—"}</div>
+      <div class="kpi-sub">${bestVal ? `Med ${bestVal.medianScore ?? '—'} · ${bestVal.pct40Plus ?? '—'}% 40+ · Value ${bestVal.valueIndex}` : "Adjust filters"}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Live 2026 ATAR &amp; Shortlist</div>
+      <div class="kpi-val">${count26} <span style="font-size:13px;font-weight:500;color:var(--muted)">2026 releases</span></div>
+      <div class="kpi-sub">${starredCnt} starred · ${state.compareIds.length}/5 in comparison</div>
+    </div>
+  `;
+}
+
+function renderTable() {
+  document.getElementById("resultCount").textContent = state.filtered.length;
+  const tbody = document.getElementById("schoolsTbody");
+  if (!state.filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--muted);">No schools match your current filters. Try relaxing Distance, Max Fee, or Cohort filter.</td></tr>`;
+    return;
+  }
+  const rows = state.filtered.slice(0, 250).map((s, idx) => {
+    const isStar = !!state.notes[s.id]?.starred;
+    const isCmp = state.compareIds.includes(s.id);
+    const trend = s.medianTrend4Yr != null && s.medianTrend4Yr !== 0
+      ? (s.medianTrend4Yr > 0 ? `<span class="trend-up">▲+${s.medianTrend4Yr}</span>` : `<span class="trend-dn">▼${s.medianTrend4Yr}</span>`)
+      : "";
+    const fee = getEffectiveFee(s);
+    const feeStr = s.sector === "Government" ? `<span style="color:var(--gov);font-weight:600">$0</span>` : fmtMoney(fee);
+    const atar26 = s.vce2026?.MedianAtar != null ? `<strong>${s.vce2026.MedianAtar}</strong>` : "—";
+    const relWarn = s.cohortReliability !== "Established" ? `<span class="badge b-warn" title="${esc(s.cohortReliability)}">! ${esc(s.cohortReliability)}</span>` : "";
+    const ibBadge = s.offersIB ? `<span class="badge b-neutral">IB</span>` : "";
+    const websiteLink = s.websiteUrl ? `<a class="school-website-link" href="${esc(s.websiteUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Official website ↗</a>` : "";
+
+    return `<tr onclick="openDossier('${esc(s.id)}')">
+      <td>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="color:var(--muted);font-size:12px;min-width:22px;">${idx + 1}</span>
+          <span class="score-pill" style="${scoreColor(s.compositeScore)}">${s.compositeScore ?? "—"}</span>
+        </div>
+      </td>
+      <td>
+        <div class="school-title">${esc(s.name)}</div>
+        <div class="school-sub">
+          ${sectorBadge(s)}
+          <span>${esc(s.suburb)} ${esc(s.postcode || "")}</span>
+          <span>· ${esc(s.gender)}</span>
+          ${s.cohortSize ? `<span>· Cohort ${s.cohortSize}</span>` : ""}
+          ${ibBadge} ${relWarn}
+          ${websiteLink}
+        </div>
+      </td>
+      <td><strong>${s.medianScore ?? "—"}</strong> ${trend}</td>
+      <td>${s.pct40Plus != null ? s.pct40Plus + "%" : "—"}</td>
+      <td>${atar26}</td>
+      <td>${s.s360Score != null ? `<strong>${s.s360Score}%</strong>` : "—"}</td>
+      <td>${feeStr}</td>
+      <td title="${esc(getValueIndexBasis(s))}">${s.valueIndex ?? "—"}</td>
+      <td>${s.distanceKm != null ? s.distanceKm + " km" : "—"}</td>
+      <td onclick="event.stopPropagation();" style="white-space:nowrap;">
+        <button class="star-btn ${isStar ? "starred" : ""}" title="Star shortlist" onclick="toggleStar('${esc(s.id)}')">★</button>
+        <label style="font-size:11px;cursor:pointer;margin-left:4px;" title="Add to comparison">
+          <input type="checkbox" ${isCmp ? "checked" : ""} onchange="toggleCompare('${esc(s.id)}')" /> Cmp
+        </label>
+      </td>
+    </tr>`;
+  }).join("");
+  tbody.innerHTML = rows;
+}
+
+function toggleStar(id) {
+  if (!state.notes[id]) state.notes[id] = {};
+  state.notes[id].starred = !state.notes[id].starred;
+  localStorage.setItem("vce_school_notes", JSON.stringify(state.notes));
+  renderTable();
+  renderKpis();
+}
+
+function toggleCompare(id) {
+  const idx = state.compareIds.indexOf(id);
+  if (idx >= 0) state.compareIds.splice(idx, 1);
+  else {
+    if (state.compareIds.length >= 5) {
+      alert("You can compare up to 5 schools side-by-side. Uncheck one first.");
+      renderTable();
+      return;
+    }
+    state.compareIds.push(id);
+  }
+  localStorage.setItem("vce_compare_ids", JSON.stringify(state.compareIds));
+  updateCompareBadges();
+  renderTable();
+  renderKpis();
+  if (document.getElementById("tab-compare").classList.contains("active")) renderCompare();
+}
+
+function updateCompareBadges() {
+  document.getElementById("compareCount").textContent = state.compareIds.length;
+  document.getElementById("compareTabCnt").textContent = state.compareIds.length;
+}
+
+function openDossier(id) {
+  const s = ALL_SCHOOLS.find(x => x.id === id);
+  if (!s) return;
+  const noteObj = state.notes[id] || {};
+  const fee12 = s.sector === "Government" ? "$0 compulsory (voluntary ~$300–$2,000)" : fmtMoney(s.year12Fee);
+  const fee7 = s.sector === "Government" ? "$0 compulsory" : fmtMoney(s.year7Fee);
+  const sixYrEst = (s.year7Fee && s.year12Fee) ? fmtMoney(((s.year7Fee + s.year12Fee) / 2) * 6) : (s.year12Fee ? fmtMoney(s.year12Fee * 6) : "—");
+
+  const yrs = Object.keys(s.history || {}).sort();
+  const histRows = yrs.map(y => {
+    const h = s.history[y];
+    return `<tr><td>${y}</td><td><strong>${h.median ?? "—"}</strong></td><td>${h.pct40 != null ? h.pct40 + "%" : "—"}</td><td>${h.cohort ?? "—"}</td><td>${h.vtac != null ? h.vtac + "%" : "—"}</td><td>${h.comp != null ? h.comp + "%" : "—"}</td></tr>`;
+  }).join("");
+
+  let pillarsHtml = `<div style="font-size:12px;color:var(--muted);">5-pillar breakdown not fetched for this school (run collector with higher <code>-DeepEnrichTop</code> or click Schools360 link below).</div>`;
+  if (s.s360Pillars && Object.keys(s.s360Pillars).length) {
+    pillarsHtml = Object.entries(s.s360Pillars).map(([k, v]) => `
+      <div class="pillar-row">
+        <div class="pillar-lbl"><span>${esc(k)}</span><span>${v}%</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, v)}%"></div></div>
+      </div>
+    `).join("");
+  }
+
+  const flagsHtml = (s.considerations || []).map(c => `<span class="badge b-neutral" style="margin:2px;">${esc(c)}</span>`).join(" ");
+  const links = s.links || {};
+  const linkBtns = [
+    ["Google Reviews / Maps", links.googleReviews],
+    ["Official School Website", s.websiteUrl],
+    ["Reddit r/melbourne", links.redditMelb],
+    ["Homely Suburb Reviews", links.homelySuburb],
+    ["ACARA MySchool", links.mySchool],
+    ["GoodSchoolsGuide", links.goodSchools],
+    ["GoodSchools Fees", links.goodSchools ? links.goodSchools + "/fees" : null],
+    ["GoodSchools NAPLAN", links.goodSchools ? links.goodSchools + "/naplan-score" : null],
+    ["GoodSchools Scholarships", links.goodSchools ? links.goodSchools + "/scholarships" : null],
+    ["Schools360 Profile", links.schools360],
+    ["FindMySchool VIC", links.findMySchool]
+  ].filter(x => x[1]).map(([lbl, url]) => `<a class="btn btn-sm" href="${esc(url)}" target="_blank" rel="noopener">${esc(lbl)} ↗</a>`).join("");
+  const vce26Html = s.vce2026 ? `
+    <div class="box" style="border-color:#93c5fd;background:#eff6ff;">
+      <h4>Early 2026 VCE / ATAR Release (${esc(s.vce2026.Source || "School release")})</h4>
+      <div>Median ATAR: <strong>${s.vce2026.MedianAtar ?? "—"}</strong> · Median Score: <strong>${s.vce2026.MedianScore ?? "—"}</strong> · 40+: <strong>${s.vce2026.Pct40Plus != null ? s.vce2026.Pct40Plus + "%" : "—"}</strong></div>
+      <div style="font-size:12px;color:#1e40af;margin-top:4px;">ATAR 90+: ${s.vce2026.Atar90Plus != null ? s.vce2026.Atar90Plus + "%" : "—"} · ATAR 95+: ${s.vce2026.Atar95Plus != null ? s.vce2026.Atar95Plus + "%" : "—"} · ATAR 99+: ${s.vce2026.Atar99Plus != null ? s.vce2026.Atar99Plus + "%" : "—"}</div>
+    </div>` : "";
+
+  document.getElementById("dossierContent").innerHTML = `
+    <div class="modal-head">
+      <div>
+        <h2 style="margin:0 0 4px;">${esc(s.name)}</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted);">
+          ${sectorBadge(s)}
+          <span>${esc(s.address || "")}, ${esc(s.suburb)} VIC ${esc(s.postcode || "")}</span>
+          <span>· ${esc(s.lga || "")}</span>
+          ${s.phone ? `<span>· ${esc(s.phone)}</span>` : ""}
+        </div>
+      </div>
+      <button class="btn" onclick="closeModal()">Close ✕</button>
+    </div>
+
+    <div class="modal-grid">
+      <div class="box">
+        <h4>Key Scores &amp; Profile</h4>
+        <div>Composite Score: <strong>${s.compositeScore ?? "—"}</strong> · Value Index: <strong>${s.valueIndex ?? "—"}</strong></div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">${esc(getValueIndexBasis(s))}${s.valueIndexBase != null && !s.housingAdjustmentApplied ? ` Fee-only baseline: ${s.valueIndexBase}.` : ""}</div>
+        <div>${s.suburbHousePriceProxySuburb ? `Nearby-suburb house-price proxy for ${esc(s.suburb)}` : "School-suburb median house price"}: <strong>${s.suburbHousePriceMedian != null ? fmtMoney(s.suburbHousePriceMedian) : "Not reported"}</strong>${s.suburbHousePriceMedian != null ? ` · Reported for ${esc(s.suburbHousePriceProxySuburb || s.suburb)}${s.suburbHousePriceProxyDistanceKm != null ? ` (${s.suburbHousePriceProxyDistanceKm} km away)` : ""} · ${s.suburbHousePriceSales ?? "—"} reported sales · ${esc(s.suburbHousePricePeriod || "")}` : ""}</div>
+        <div>S360 Holistic Rating: <strong>${s.s360Score != null ? s.s360Score + "%" : "—"}</strong></div>
+        <div>Gender: <strong>${esc(s.gender)}</strong> · Affiliation: <strong>${esc(s.affiliation)}</strong></div>
+        <div>Entry: <strong>${esc(s.entryType)}</strong> · Distance: <strong>${s.distanceKm ?? "—"} km</strong> from ${esc(HOME.name)}</div>
+        <div style="margin-top:6px;">Cohort (${s.vcaaYear}): <strong>${s.cohortSize ?? "—"}</strong> (${esc(s.cohortReliability)}) · Studies Offered: <strong>${s.studiesCount ?? "—"}</strong></div>
+        <div>Pathways: IB <strong>${s.offersIB ? "Yes" : "No"}</strong> · VCE VM <strong>${s.offersVM ? "Yes" : "No"}</strong> · VET Certs: <strong>${s.vetCertCount ?? 0}</strong> · Uni Ext (HES): <strong>${s.hesCount ?? 0}</strong></div>
+        ${s.loteLanguages?.length ? `<div style="margin-top:5px;font-size:12px;"><strong>Languages (LOTE):</strong> ${esc(s.loteLanguages.join(", "))}</div>` : ""}
+        ${s.extensionPrograms?.length ? `<div style="margin-top:4px;font-size:12px;"><strong>Extension:</strong> ${esc(s.extensionPrograms.join(", "))}</div>` : ""}
+      </div>
+
+      <div class="box">
+        <h4>Tuition Fees &amp; Financial Estimate</h4>
+        <div>Year 12 Fee (2026): <strong>${fee12}</strong></div>
+        <div>Year 7 Fee (2026): <strong>${fee7}</strong></div>
+        <div>Boarding Fee: <strong>${s.boardingFee ? fmtMoney(s.boardingFee) + "/yr" : (s.boardingAvailable ? "Available" : "Day school")}</strong></div>
+        <div>Est. 6-Yr Tuition (Yr 7–12): <strong>${sixYrEst}</strong></div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Source: ${esc(s.feeSource || "Not in fee directory — verify on school site")}${s.feeCheckedDate ? " (checked " + esc(s.feeCheckedDate) + ")" : ""}</div>
+      </div>
+
+      <div class="box">
+        <h4>Multi-Year VCAA Performance History</h4>
+        <table style="font-size:12px;">
+          <thead><tr><th>Year</th><th>Median</th><th>40+ %</th><th>Cohort</th><th>VTAC %</th><th>Comp %</th></tr></thead>
+          <tbody>${histRows || "<tr><td colspan='6'>No multi-year history</td></tr>"}</tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <h4>Holistic Rating Pillars (Schools360)</h4>
+        ${pillarsHtml}
+        ${s.s360Summary ? `<p style="font-size:12px;color:#334155;margin:8px 0 0;">${esc(s.s360Summary)}</p>` : ""}
+      </div>
+    </div>
+
+    ${vce26Html ? `<div style="margin-top:14px;">${vce26Html}</div>` : ""}
+
+    <div class="box" style="margin-top:14px;">
+      <h4>Recommended Consideration Points</h4>
+      <div>${flagsHtml || "<span style='color:var(--muted);font-size:12px;'>No special flags.</span>"}</div>
+      <div class="link-pills">${linkBtns}</div>
+    </div>
+
+    <div class="box" style="margin-top:14px;">
+      <h4>My Personal Review, Open-Day Notes &amp; Rating</h4>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px;">
+        <label style="font-size:12px;font-weight:600;">Personal Rating:</label>
+        <select id="noteRating">
+          <option value="">Not rated</option>
+          <option value="5" ${noteObj.rating=="5"?"selected":""}>★★★★★ (5/5 Top Fit)</option>
+          <option value="4" ${noteObj.rating=="4"?"selected":""}>★★★★☆ (4/5 Strong)</option>
+          <option value="3" ${noteObj.rating=="3"?"selected":""}>★★★☆☆ (3/5 Backup)</option>
+          <option value="2" ${noteObj.rating=="2"?"selected":""}>★★☆☆☆ (2/5 Unsure)</option>
+          <option value="1" ${noteObj.rating=="1"?"selected":""}>★☆☆☆☆ (1/5 Pass)</option>
+        </select>
+        <label class="chk-row" style="margin:0;"><input type="checkbox" id="noteStar" ${noteObj.starred?"checked":""}/> Star in Shortlist</label>
+      </div>
+      <textarea id="noteText" placeholder="Record open day impressions, commute check, scholarship deadlines, parent/forum review takeaways...">${esc(noteObj.text || "")}</textarea>
+      <div style="margin-top:8px;display:flex;gap:8px;">
+        <button class="btn btn-primary btn-sm" onclick="saveDossierNote('${esc(s.id)}')">Save Note</button>
+        <button class="btn btn-sm" onclick="toggleCompare('${esc(s.id)}');openDossier('${esc(s.id)}')">${state.compareIds.includes(s.id) ? "Remove from Compare" : "Add to Compare"}</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("dossierModal").classList.add("open");
+}
+
+function saveDossierNote(id) {
+  if (!state.notes[id]) state.notes[id] = {};
+  state.notes[id].rating = document.getElementById("noteRating").value;
+  state.notes[id].starred = document.getElementById("noteStar").checked;
+  state.notes[id].text = document.getElementById("noteText").value;
+  localStorage.setItem("vce_school_notes", JSON.stringify(state.notes));
+  renderTable();
+  renderKpis();
+  closeModal();
+}
+
+function closeModal() {
+  document.getElementById("dossierModal").classList.remove("open");
+}
+
+function affordabilityPercentile(value, values) {
+  if (values.length <= 1) return 100;
+  const lower = values.filter(v => v < value).length;
+  const equal = values.filter(v => v === value).length;
+  const rank = lower + (equal - 1) / 2;
+  return rank / (values.length - 1) * 100;
+}
+
+function renderAffordabilityPlanner() {
+  const results = document.getElementById("affordabilityResults");
+  if (!results) return;
+
+  const candidateSchools = state.filtered;
+  const mode = document.getElementById("affordabilityMode").value;
+  const isMortgage = mode === "mortgage";
+  document.getElementById("affordabilityFeeYearWrap").style.display = isMortgage ? "none" : "";
+  document.getElementById("affordabilityTuitionShareWrap").style.display = isMortgage ? "none" : "";
+  document.getElementById("affordabilityMortgageShareWrap").style.display = isMortgage ? "" : "none";
+  document.getElementById("affordabilityMortgageRateWrap").style.display = isMortgage ? "" : "none";
+  document.getElementById("affordabilityDepositWrap").style.display = isMortgage ? "" : "none";
+
+  const performanceWeightInput = document.getElementById("affordabilityPerformanceWeight").value.trim();
+  const performanceWeight = Number(performanceWeightInput);
+  const affordabilityWeightInput = document.getElementById("affordabilityWeight").value.trim();
+  const affordabilityWeight = Number(affordabilityWeightInput);
+  const valueWeight = 100 - performanceWeight - affordabilityWeight;
+  document.getElementById("affordabilityWeightSummary").textContent =
+    performanceWeightInput && affordabilityWeightInput &&
+      Number.isFinite(performanceWeight) && Number.isFinite(affordabilityWeight) &&
+      performanceWeight >= 0 && affordabilityWeight >= 0 && valueWeight >= 0
+      ? `${performanceWeight}% performance · ${affordabilityWeight}% affordability · ${valueWeight}% value`
+      : "VCE and affordability weights must total no more than 100%.";
+
+  const income = Number(document.getElementById("affordabilityIncome").value);
+  if (!Number.isFinite(income) || income <= 0) {
+    results.innerHTML = `<div class="planner-message">Enter a positive gross annual household income to see affordable school recommendations.</div>`;
+    return;
+  }
+
+  const budgetShareInput = document.getElementById(
+    isMortgage ? "affordabilityMortgageShare" : "affordabilityTuitionShare"
+  ).value.trim();
+  const budgetShare = Number(budgetShareInput);
+  if (!budgetShareInput || !Number.isFinite(budgetShare) || budgetShare < 0 || budgetShare > 100) {
+    results.innerHTML = `<div class="planner-message">Enter an affordability limit between 0% and 100% of gross income.</div>`;
+    return;
+  }
+  if (!performanceWeightInput || !affordabilityWeightInput ||
+      !Number.isFinite(performanceWeight) || performanceWeight < 0 || performanceWeight > 100 ||
+      !Number.isFinite(affordabilityWeight) || affordabilityWeight < 0 || affordabilityWeight > 100 ||
+      performanceWeight + affordabilityWeight > 100) {
+    results.innerHTML = `<div class="planner-message">Enter VCE and affordability weights between 0% and 100% whose combined total is no more than 100%.</div>`;
+    return;
+  }
+
+  const annualBudget = income * budgetShare / 100;
+  const costOptions = [];
+  let excludedByScope = 0;
+  let excludedGovernmentByTuition = 0;
+  let missingCostData = 0;
+
+  if (isMortgage) {
+    const rateInput = document.getElementById("affordabilityMortgageRate").value.trim();
+    const depositInput = document.getElementById("affordabilityDeposit").value.trim();
+    const ratePercent = Number(rateInput);
+    const depositPercent = Number(depositInput);
+    if (!rateInput || !depositInput || !Number.isFinite(ratePercent) || ratePercent < 0 || ratePercent > 20 ||
+        !Number.isFinite(depositPercent) || depositPercent < 0 || depositPercent > 100) {
+      results.innerHTML = `<div class="planner-message">Enter an interest rate from 0% to 20% and a deposit from 0% to 100%.</div>`;
+      return;
+    }
+
+    const monthlyRate = ratePercent / 100 / 12;
+    const numberOfPayments = 30 * 12;
+    candidateSchools.forEach(s => {
+      if (s.sector !== "Government" || s.entryType !== "Zoned Government") {
+        excludedByScope++;
+        return;
+      }
+      if (s.suburbHousePriceMedian == null || !Number.isFinite(Number(s.suburbHousePriceMedian)) ||
+          Number(s.suburbHousePriceMedian) <= 0) {
+        missingCostData++;
+        return;
+      }
+      const housePrice = Number(s.suburbHousePriceMedian);
+      const principal = housePrice * (1 - depositPercent / 100);
+      const monthlyPayment = monthlyRate === 0
+        ? principal / numberOfPayments
+        : principal * monthlyRate / (1 - Math.pow(1 + monthlyRate, -numberOfPayments));
+      costOptions.push({
+        school: s,
+        housePrice,
+        monthlyPayment,
+        annualCost: monthlyPayment * 12
+      });
+    });
+  } else {
+    const feeField = document.getElementById("affordabilityFeeYear").value === "year12"
+      ? "year12Fee"
+      : "year7Fee";
+    candidateSchools.forEach(s => {
+      if (s.sector === "Government") {
+        excludedGovernmentByTuition++;
+        return;
+      }
+      if (s[feeField] == null || !Number.isFinite(Number(s[feeField]))) {
+        missingCostData++;
+        return;
+      }
+      costOptions.push({ school: s, annualCost: Number(s[feeField]) });
+    });
+  }
+
+  const affordable = costOptions.filter(option => option.annualCost <= annualBudget);
+  const overBudgetCount = costOptions.length - affordable.length;
+  const overBudgetMessage = overBudgetCount
+    ? `${overBudgetCount} school${overBudgetCount === 1 ? "" : "s"} ${overBudgetCount === 1 ? "has cost data but exceeds" : "have cost data but exceed"} the selected budget.`
+    : "";
+  const filterMatchSummary = `<strong>${candidateSchools.length}</strong> ${candidateSchools.length === 1 ? "school matches" : "schools match"} the active Rankings &amp; Explorer filters.`;
+  const budgetMatchSummary = `<strong>${affordable.length}</strong> ${affordable.length === 1 ? "school fits" : "schools fit"} the selected limit of ${fmtMoney(annualBudget)} per year.`;
+  const scored = affordable.filter(option =>
+    option.school.compositeScore != null && Number.isFinite(Number(option.school.compositeScore)) &&
+    option.school.valueIndex != null && Number.isFinite(Number(option.school.valueIndex))
+  );
+  const metricMatchSummary = `<strong>${scored.length}</strong> ${scored.length === 1 ? "school has" : "schools have"} both VCE and value data; the top ${Math.min(scored.length, 20)} recommendation${scored.length === 1 ? "" : "s"} are shown below.`;
+  const missingMetrics = affordable.length - scored.length;
+  const performanceValues = scored.map(option => Number(option.school.compositeScore));
+  const valueValues = scored.map(option => Number(option.school.valueIndex));
+  const affordabilityValues = scored.map(option => option.annualCost / income * 100);
+
+  scored.forEach(option => {
+    const performancePercentile = affordabilityPercentile(Number(option.school.compositeScore), performanceValues);
+    const valuePercentile = affordabilityPercentile(Number(option.school.valueIndex), valueValues);
+    const incomeShare = option.annualCost / income * 100;
+    const affordabilityScore = affordabilityValues.length <= 1
+      ? 100
+      : 100 - affordabilityPercentile(incomeShare, affordabilityValues);
+    option.recommendationScore =
+      performancePercentile * performanceWeight / 100 +
+      affordabilityScore * affordabilityWeight / 100 +
+      valuePercentile * valueWeight / 100;
+  });
+  scored.sort((a, b) =>
+    b.recommendationScore - a.recommendationScore ||
+    Number(b.school.compositeScore) - Number(a.school.compositeScore) ||
+    Number(b.school.valueIndex) - Number(a.school.valueIndex)
+  );
+
+  const costLabel = isMortgage ? "Annual mortgage budget" : "Annual tuition budget";
+  let scopeMessage = isMortgage
+    ? `${excludedByScope} schools without a zoned Government catchment excluded; ${missingCostData} zoned Government schools lack a reported suburb median.`
+    : `${excludedGovernmentByTuition} Government schools excluded from tuition recommendations; ${missingCostData} schools excluded because the selected year fee is unavailable.`;
+  if (isMortgage) {
+    const period = DATA.meta?.housePriceData?.period;
+    scopeMessage += ` Suburb-price data: ${period || "latest available report"}.`;
+  }
+
+  if (!scored.length) {
+    const emptyMessage = affordable.length
+      ? ` ${missingMetrics} affordable schools lack a VCE composite score or value index.`
+      : ` No schools matching the active filters fit the selected limit with available cost data. ${overBudgetMessage} Try adjusting the budget or mortgage assumptions.`;
+    results.innerHTML = `
+      <div class="planner-message">
+        ${filterMatchSummary}
+        <strong>${fmtMoney(annualBudget)} maximum ${costLabel.toLowerCase()}.</strong>
+        ${emptyMessage}
+        <div class="planner-help" style="margin-top:5px;">${esc(scopeMessage)}</div>
+      </div>`;
+    return;
+  }
+
+  const shown = scored.slice(0, 20);
+  const costHeading = isMortgage ? "Mortgage payment" : "Annual tuition";
+  const priceHeading = isMortgage ? "<th>House-price source</th>" : "";
+  const rows = shown.map((option, index) => {
+    const s = option.school;
+    const annualShare = option.annualCost / income * 100;
+    const distanceCell = `<td>${s.distanceKm == null ? "—" : `${Number(s.distanceKm).toFixed(1)} km`}</td>`;
+    const costCell = isMortgage
+      ? `${fmtMoney(option.monthlyPayment)}/mo <span class="planner-help">(${fmtMoney(option.annualCost)}/yr)</span>`
+      : fmtMoney(option.annualCost);
+    const priceSource = s.suburbHousePriceProxySuburb
+      ? `Proxy: ${s.suburbHousePriceProxySuburb} (${s.suburbHousePriceProxyDistanceKm ?? "nearby"} km)`
+      : `Reported for ${s.suburb}`;
+    const priceCell = isMortgage
+      ? `<td>${fmtMoney(option.housePrice)}<div class="planner-help">${esc(priceSource)}</div></td>`
+      : "";
+    return `<tr>
+      <td>${index + 1}</td>
+      <td><a href="#" onclick="openDossier('${esc(s.id)}');return false;">${esc(s.name)}</a><div class="planner-help">${esc(s.sector)} · ${esc(s.suburb || "")}</div></td>
+      ${distanceCell}
+      <td>${Number(s.compositeScore).toFixed(1)}</td>
+      <td>${s.medianScore == null ? "—" : Number(s.medianScore).toFixed(1)}</td>
+      <td>${Number(s.valueIndex).toFixed(2)}</td>
+      ${priceCell}
+      <td>${costCell}</td>
+      <td>${annualShare.toFixed(1)}%</td>
+      <td><strong>${option.recommendationScore.toFixed(1)}</strong></td>
+    </tr>`;
+  }).join("");
+
+  results.innerHTML = `
+    <div class="planner-message">
+      ${filterMatchSummary}
+      ${budgetMatchSummary}
+      ${metricMatchSummary}
+      ${overBudgetMessage}
+      ${missingMetrics ? `${missingMetrics} affordable schools were excluded because one or both ranking metrics are unavailable.` : ""}
+      <div class="planner-help" style="margin-top:5px;">${esc(scopeMessage)}</div>
+    </div>
+    <div class="planner-results">
+      <table>
+        <thead><tr>
+          <th>Rank</th><th>School</th><th>Distance</th><th>VCE composite</th><th>VCAA median</th><th>Value index</th>
+          ${priceHeading}<th>${costHeading}</th><th>% gross income</th><th>Recommendation score</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="planner-help" style="margin-top:8px;">
+      Score = ${performanceWeight}% VCE composite-score percentile + ${affordabilityWeight}% affordability percentile (lower annual cost as a share of income is better) + ${valueWeight}% value-index percentile, among schools that fit this budget.
+      ${isMortgage ? "The house-price input is a school-suburb proxy, not a measured catchment median. The mortgage budget uses an estimated absolute repayment; the value index may also include a relative housing adjustment." : "Government-school amount is compulsory tuition only; voluntary contributions and other costs are excluded."}
+    </div>`;
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+  const showExplorerFilters = name === "explorer" || name === "charts" || name === "affordability";
+  document.getElementById("explorer-charts-layout").classList.toggle("active", showExplorerFilters);
+  if (name === "charts") renderCharts();
+  else if (name === "affordability") renderAffordabilityPlanner();
+  else if (name === "compare") {
+    renderCompare();
+  }
+}
+
+function renderCharts() {
+  if (typeof Chart === "undefined") return;
+  const f = state.filtered.filter(s => s.medianScore != null && s.cohortReliability === "Established");
+
+  // 1. Scatter: Fee vs Composite
+  const sectors = [
+    { key: "Government", color: "rgba(5, 150, 105, 0.75)" },
+    { key: "Catholic", color: "rgba(217, 119, 6, 0.75)" },
+    { key: "Independent", color: "rgba(109, 40, 217, 0.75)" }
+  ];
+  const scatterDatasets = sectors.map(sec => ({
+    label: sec.key,
+    backgroundColor: sec.color,
+    pointRadius: 5,
+    data: f.filter(s => s.sector === sec.key && getEffectiveFee(s) != null && s.compositeScore != null)
+      .map(s => ({ x: getEffectiveFee(s), y: s.compositeScore, school: s.name, med: s.medianScore }))
+  }));
+  if (charts.scatter) charts.scatter.destroy();
+  charts.scatter = new Chart(document.getElementById("scatterChart"), {
+    type: "scatter",
+    data: { datasets: scatterDatasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.raw.school}: Fee ${fmtMoney(ctx.raw.x)}, Score ${ctx.raw.y} (Med ${ctx.raw.med})`
+          }
+        }
+      },
+      scales: {
+        x: { title: { display: true, text: "Annual Tuition Fee ($ AUD)" } },
+        y: { title: { display: true, text: "Composite Score (0–100)" } }
+      }
+    }
+  });
+
+  // 2. Trend chart (Starred or Top 6 established)
+  const starred = ALL_SCHOOLS.filter(s => state.notes[s.id]?.starred);
+  const trendList = (starred.length ? starred : f.slice(0, 6)).slice(0, 8);
+  const years = (DATA.meta?.vcaaYears || [2022, 2023, 2024, 2025]).map(String);
+  const palette = ["#2563eb","#059669","#d97706","#7c3aed","#dc2626","#0891b2","#db2777","#475569"];
+  if (charts.trend) charts.trend.destroy();
+  charts.trend = new Chart(document.getElementById("trendChart"), {
+    type: "line",
+    data: {
+      labels: years,
+      datasets: trendList.map((s, i) => ({
+        label: s.name,
+        borderColor: palette[i % palette.length],
+        backgroundColor: palette[i % palette.length],
+        tension: 0.2,
+        data: years.map(y => s.history?.[y]?.median ?? null)
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { y: { title: { display: true, text: "VCAA Median Study Score" }, suggestedMin: 26, suggestedMax: 38 } }
+    }
+  });
+
+  // 3. Sector averages
+  const secStats = sectors.map(sec => {
+    const list = f.filter(s => s.sector === sec.key);
+    const avgMed = list.length ? list.reduce((a,b)=>a+b.medianScore,0)/list.length : 0;
+    const p40s = list.filter(x=>x.pct40Plus!=null);
+    const avg40 = p40s.length ? p40s.reduce((a,b)=>a+b.pct40Plus,0)/p40s.length : 0;
+    return { key: sec.key, avgMed: +avgMed.toFixed(1), avg40: +avg40.toFixed(1) };
+  });
+  if (charts.sector) charts.sector.destroy();
+  charts.sector = new Chart(document.getElementById("sectorChart"), {
+    type: "bar",
+    data: {
+      labels: secStats.map(x => x.key),
+      datasets: [
+        { label: "Avg Median Study Score", data: secStats.map(x => x.avgMed), backgroundColor: "#2563eb" },
+        { label: "Avg % Study Scores 40+", data: secStats.map(x => x.avg40), backgroundColor: "#0ea5e9" }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  // 4. Top 15 Value-for-Money
+  const topVal = [...f].filter(x => x.valueIndex != null).sort((a,b) => b.valueIndex - a.valueIndex).slice(0, 15);
+  if (charts.value) charts.value.destroy();
+  charts.value = new Chart(document.getElementById("valueChart"), {
+    type: "bar",
+    data: {
+      labels: topVal.map(x => x.name),
+      datasets: [{ label: "Value-for-Money Index", data: topVal.map(x => x.valueIndex), backgroundColor: "#059669" }]
+    },
+    options: { indexAxis: "y", responsive: true, maintainAspectRatio: false }
+  });
+}
+
+function renderCompare() {
+  const box = document.getElementById("compareContainer");
+  const list = state.compareIds.map(id => ALL_SCHOOLS.find(s => s.id === id)).filter(Boolean);
+  if (!list.length) {
+    box.innerHTML = `<p style="padding:20px;color:var(--muted);">No schools selected for comparison yet. Tick the <strong>Cmp</strong> box next to up to 5 schools in the Explorer tab.</p>`;
+    return;
+  }
+  const fields = [
+    ["Sector & Entry", s => `${esc(s.sector)} · ${esc(s.entryType)}`],
+    ["Gender & Affiliation", s => `${esc(s.gender)} · ${esc(s.affiliation)}`],
+    ["Location", s => `${esc(s.suburb)} ${esc(s.postcode || "")} (${esc(s.lga || "")})`],
+    ["Distance from Home", s => s.distanceKm != null ? s.distanceKm + " km" : "—"],
+    ["Composite Score", s => `<strong>${s.compositeScore ?? "—"}</strong>`],
+    ["Value-for-Money Index", s => `<strong>${s.valueIndex ?? "—"}</strong>`],
+    ["House-Price Basis", s => s.suburbHousePriceMedian != null ? `${fmtMoney(s.suburbHousePriceMedian)} · ${esc(s.suburbHousePriceProxySuburb ? `Proxy from ${s.suburbHousePriceProxySuburb} (${s.suburbHousePriceProxyDistanceKm ?? "nearby"} km)` : s.suburb)} · ${esc(s.suburbHousePricePeriod || "")}` : "Not reported"],
+    ["Value Index Basis", s => esc(getValueIndexBasis(s))],
+    ["Schools360 Holistic Rating", s => s.s360Score != null ? s.s360Score + "%" : "—"],
+    ["VCAA Median Score (" + (DATA.meta?.latestVcaaYear || 2025) + ")", s => `<strong>${s.medianScore ?? "—"}</strong> (4-yr Δ: ${s.medianTrend4Yr ?? "—"})`],
+    ["VCAA 40+ Study Scores %", s => s.pct40Plus != null ? s.pct40Plus + "%" : "—"],
+    ["2026 Early ATAR Release", s => s.vce2026 ? `Med ATAR ${s.vce2026.MedianAtar ?? "—"} (90+: ${s.vce2026.Atar90Plus ?? "—"}%)` : "—"],
+    ["VCE Cohort Size", s => `${s.cohortSize ?? "—"} (${esc(s.cohortReliability)})`],
+    ["Subject Breadth", s => `${s.studiesCount ?? "—"} VCE/VM/VET studies`],
+    ["VTAC Uni Pipeline %", s => s.vtacPct != null ? s.vtacPct + "%" : "—"],
+    ["VCE Completion %", s => s.completionPct != null ? s.completionPct + "%" : "—"],
+    ["IB / VCE VM / HES", s => `IB: ${s.offersIB?"Yes":"No"} · VM: ${s.offersVM?"Yes":"No"} · HES: ${s.hesCount??0}`],
+    ["Year 12 Tuition Fee (2026)", s => s.sector==="Government" ? "$0 compulsory" : fmtMoney(s.year12Fee)],
+    ["Year 7 Tuition Fee (2026)", s => s.sector==="Government" ? "$0 compulsory" : fmtMoney(s.year7Fee)],
+    ["Est. 6-Year Tuition", s => (s.year7Fee && s.year12Fee) ? fmtMoney(((s.year7Fee+s.year12Fee)/2)*6) : (s.sector==="Government" ? "~$2k–$10k vol." : "—")],
+    ["LOTE Languages", s => s.loteLanguages?.length ? esc(s.loteLanguages.join(", ")) : "—"],
+    ["Consideration Points", s => (s.considerations || []).map(c => `<span class="badge b-neutral" style="margin:1px;">${esc(c)}</span>`).join(" ")],
+    ["My Notes", s => esc(state.notes[s.id]?.text || "—")]
+  ];
+
+  const head = `<tr><th>Metric / Consideration</th>${list.map(s => `<th><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><a href="#" onclick="openDossier('${esc(s.id)}');return false;">${esc(s.name)}</a><button class="btn btn-sm" onclick="toggleCompare('${esc(s.id)}')">✕</button></div></th>`).join("")}</tr>`;
+  const body = fields.map(([lbl, fn]) => `<tr><th>${esc(lbl)}</th>${list.map(s => `<td>${fn(s)}</td>`).join("")}</tr>`).join("");
+  box.innerHTML = `<table class="compare-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+
+function exportFilteredCsv() {
+  const cols = ["name","sector","entryType","cohortReliability","gender","affiliation","suburb","postcode","lga","distanceKm","compositeScore","valueIndex","valueIndexBase","housingAdjustmentApplied","suburbHousePriceMedian","suburbHousePriceSales","suburbHousePricePeriod","suburbHousePriceProxySuburb","suburbHousePriceProxyDistanceKm","s360Score","vcaaYear","medianScore","pct40Plus","medianTrend4Yr","cohortSize","vtacPct","completionPct","studiesCount","offersIB","offersVM","year12Fee","year7Fee","websiteUrl"];
+  const lines = [cols.join(",")];
+  for (const s of state.filtered) {
+    lines.push(cols.map(c => {
+      const v = s[c] ?? "";
+      return '"' + String(v).replace(/"/g, '""') + '"';
+    }).join(","));
+  }
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "melbourne_vce_filtered.csv";
+  a.click();
+}
+
+function exportUserNotes() {
+  const blob = new Blob([JSON.stringify({ compareIds: state.compareIds, notes: state.notes }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "melbourne_vce_notes_backup.json";
+  a.click();
+}
+
+function importUserNotes(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const obj = JSON.parse(r.result);
+      if (obj.notes) state.notes = obj.notes;
+      if (obj.compareIds) state.compareIds = obj.compareIds;
+      localStorage.setItem("vce_school_notes", JSON.stringify(state.notes));
+      localStorage.setItem("vce_compare_ids", JSON.stringify(state.compareIds));
+      updateCompareBadges();
+      applyFilters();
+      alert("Restored notes and comparison list!");
+    } catch (e) { alert("Invalid backup JSON: " + e); }
+  };
+  r.readAsText(file);
+}
+
+// Event delegation for dropdown items (safe with apostrophes in school names)
+document.getElementById("searchDropdownList").addEventListener("click", (e) => {
+  const item = e.target.closest(".dd-item");
+  if (!item) return;
+  toggleSearchTag(item.dataset.type, item.dataset.val, item.dataset.lbl);
+});
+
+// Close search dropdown when clicking outside or pressing Escape
+document.addEventListener("click", (e) => {
+  const wrap = document.getElementById("searchMultiWrap");
+  if (wrap && !wrap.contains(e.target)) closeSearchDropdown();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { closeSearchDropdown(); closeModal(); }
+});
+
+// Boot
+(function init() {
+  const m = DATA.meta || {};
+  document.getElementById("metaSubtitle").textContent =
+    `${ALL_SCHOOLS.length} Melbourne VCE schools · VCAA ${(m.vcaaYears || []).join(", ")} · Generated ${(m.generatedAt || "").slice(0,16).replace("T"," ")}`;
+  buildSearchCatalog();
+  updateCompareBadges();
+  syncMultiGroupUI();
+  recalcDistancesAndZone();
+  applyFilters();
+  useCurrentLocation();
+})();
+</script>
+</body>
+</html>
