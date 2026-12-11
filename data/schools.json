@@ -21,7 +21,7 @@
                                  "Official School Website Links (GoodSchoolsGuide and Schools360 profiles)",
                                  "Valuer General Victoria Victorian Property Sales Report (Median House by Suburb Quarterly; March 2026 Quarter; CC BY 4.0)"
                              ],
-                 "generatedAt":  "2026-12-11T08:20:31+11:00",
+                 "generatedAt":  "2026-12-12T02:01:21+11:00",
                  "housePriceData":  {
                                         "source":  "Victorian Property Sales Report - Median House by Suburb Quarterly",
                                         "benchmarkMedian":  1061250,
@@ -602,8 +602,8 @@
                                         "Pct40Plus":  null,
                                         "Atar99Plus":  17.1,
                                         "Atar90Plus":  54.6,
-                                        "Source":  "School social media post",
-                                        "MedianScore":  null
+                                        "Source":  "School release",
+                                        "MedianScore":  36
                                     },
                         "s360Score":  92.9,
                         "s360RankMelb":  2,
@@ -3791,11 +3791,11 @@
                                     },
                         "vce2026":  {
                                         "MedianAtar":  null,
-                                        "Atar95Plus":  null,
-                                        "Pct40Plus":  null,
+                                        "Atar95Plus":  21,
+                                        "Pct40Plus":  18.2,
                                         "Atar99Plus":  null,
                                         "Atar90Plus":  40,
-                                        "Source":  "School social media post",
+                                        "Source":  "School release",
                                         "MedianScore":  null
                                     },
                         "s360Score":  89.2,
@@ -5182,7 +5182,7 @@
                                         "Pct40Plus":  null,
                                         "Atar99Plus":  null,
                                         "Atar90Plus":  39,
-                                        "Source":  "School social media post",
+                                        "Source":  "School release",
                                         "MedianScore":  null
                                     },
                         "s360Score":  81.6,
@@ -7413,10 +7413,10 @@
                         "s360Summary":  null,
                         "goodSchoolsUrl":  "https://www.goodschools.com.au/compare-schools/in-brighton-3186/star-of-the-sea-college",
                         "websiteUrl":  "https://www.starmelb.catholic.edu.au/",
-                        "year12Fee":  12820,
-                        "year7Fee":  11420,
+                        "year12Fee":  16760,
+                        "year7Fee":  13380,
                         "boardingFee":  null,
-                        "feeCheckedDate":  null,
+                        "feeCheckedDate":  "11/12/2026",
                         "feeSource":  "ComparePrivateSchools (2026)",
                         "suburbHousePriceMedian":  3060000,
                         "suburbHousePriceSales":  41,
@@ -7437,8 +7437,8 @@
                         "boardingAvailable":  true,
                         "uniformCompulsory":  true,
                         "compositeScore":  68.8,
-                        "valueIndex":  43.5,
-                        "valueIndexBase":  43.5,
+                        "valueIndex":  34.8,
+                        "valueIndexBase":  34.8,
                         "housingAdjustmentApplied":  false,
                         "considerations":  [
                                                "Offers VCE Vocational Major",
@@ -7897,8 +7897,8 @@
                                         "Pct40Plus":  null,
                                         "Atar99Plus":  null,
                                         "Atar90Plus":  33.5,
-                                        "Source":  "School social media post",
-                                        "MedianScore":  null
+                                        "Source":  "School release",
+                                        "MedianScore":  33
                                     },
                         "s360Score":  80.6,
                         "s360RankMelb":  null,
@@ -8971,7 +8971,7 @@
                                         "Pct40Plus":  12.3,
                                         "Atar99Plus":  null,
                                         "Atar90Plus":  24.6,
-                                        "Source":  "School social media post",
+                                        "Source":  "School release",
                                         "MedianScore":  33
                                     },
                         "s360Score":  65.9,
@@ -10260,7 +10260,7 @@
                                         "Pct40Plus":  11.5,
                                         "Atar99Plus":  null,
                                         "Atar90Plus":  28.6,
-                                        "Source":  "School social media post",
+                                        "Source":  "School release",
                                         "MedianScore":  32
                                     },
                         "s360Score":  null,
@@ -10717,10 +10717,18 @@
                                                      "vtac":  92.4
                                                  }
                                     },
-                        "vce2026":  null,
+                        "vce2026":  {
+                                        "MedianAtar":  null,
+                                        "Atar95Plus":  null,
+                                        "Pct40Plus":  null,
+                                        "Atar99Plus":  null,
+                                        "Atar90Plus":  null,
+                                        "Source":  "School social media post",
+                                        "MedianScore":  33
+                                    },
                         "s360Score":  null,
                         "s360RankMelb":  null,
-                        "s360Url":  null,
+                        "s360Url":  "https://www.schools-360.com.au/st-columbas-college-essendon",
                         "s360Pillars":  null,
                         "s360Summary":  null,
                         "goodSchoolsUrl":  null,
@@ -10760,7 +10768,7 @@
                                       "goodSchools":  null,
                                       "mySchool":  "https://www.myschool.edu.au/school-search?SchoolName=St%20Columba\u0027s%20College",
                                       "googleReviews":  "https://www.google.com/maps/search/?api=1\u0026query=St%20Columba\u0027s%20College%20Essendon%20VIC",
-                                      "schools360":  null,
+                                      "schools360":  "https://www.schools-360.com.au/st-columbas-college-essendon",
                                       "findMySchool":  "https://www.findmyschool.vic.gov.au/"
                                   }
                     },
@@ -11512,10 +11520,18 @@
                                                      "vtac":  84.7
                                                  }
                                     },
-                        "vce2026":  null,
+                        "vce2026":  {
+                                        "MedianAtar":  null,
+                                        "Atar95Plus":  null,
+                                        "Pct40Plus":  null,
+                                        "Atar99Plus":  null,
+                                        "Atar90Plus":  22,
+                                        "Source":  "School social media post",
+                                        "MedianScore":  32
+                                    },
                         "s360Score":  null,
                         "s360RankMelb":  null,
-                        "s360Url":  null,
+                        "s360Url":  "https://www.schools-360.com.au/schools/donvale-christian-college-donvale-vic",
                         "s360Pillars":  null,
                         "s360Summary":  null,
                         "goodSchoolsUrl":  "https://www.goodschools.com.au/compare-schools/in-donvale-3111/donvale-christian-college",
@@ -11554,7 +11570,7 @@
                                       "goodSchools":  "https://www.goodschools.com.au/compare-schools/in-donvale-3111/donvale-christian-college",
                                       "mySchool":  "https://www.myschool.edu.au/school-search?SchoolName=Donvale%20Christian%20College",
                                       "googleReviews":  "https://www.google.com/maps/search/?api=1\u0026query=Donvale%20Christian%20College%20Donvale%20VIC",
-                                      "schools360":  null,
+                                      "schools360":  "https://www.schools-360.com.au/schools/donvale-christian-college-donvale-vic",
                                       "findMySchool":  "https://www.findmyschool.vic.gov.au/"
                                   }
                     },
@@ -12978,10 +12994,18 @@
                                                      "vtac":  94.4
                                                  }
                                     },
-                        "vce2026":  null,
+                        "vce2026":  {
+                                        "MedianAtar":  73.4,
+                                        "Atar95Plus":  null,
+                                        "Pct40Plus":  null,
+                                        "Atar99Plus":  null,
+                                        "Atar90Plus":  null,
+                                        "Source":  "School release",
+                                        "MedianScore":  30
+                                    },
                         "s360Score":  null,
                         "s360RankMelb":  null,
-                        "s360Url":  null,
+                        "s360Url":  "https://www.schools-360.com.au/ave-maria-college-aberfelde",
                         "s360Pillars":  null,
                         "s360Summary":  null,
                         "goodSchoolsUrl":  "https://www.goodschools.com.au/compare-schools/in-aberfeldie-3040/ave-maria-college",
@@ -13020,7 +13044,7 @@
                                       "goodSchools":  "https://www.goodschools.com.au/compare-schools/in-aberfeldie-3040/ave-maria-college",
                                       "mySchool":  "https://www.myschool.edu.au/school-search?SchoolName=Ave%20Maria%20College",
                                       "googleReviews":  "https://www.google.com/maps/search/?api=1\u0026query=Ave%20Maria%20College%20Aberfeldie%20VIC",
-                                      "schools360":  null,
+                                      "schools360":  "https://www.schools-360.com.au/ave-maria-college-aberfelde",
                                       "findMySchool":  "https://www.findmyschool.vic.gov.au/"
                                   }
                     },
@@ -14779,10 +14803,18 @@
                                                      "vtac":  76.9
                                                  }
                                     },
-                        "vce2026":  null,
+                        "vce2026":  {
+                                        "MedianAtar":  null,
+                                        "Atar95Plus":  null,
+                                        "Pct40Plus":  null,
+                                        "Atar99Plus":  null,
+                                        "Atar90Plus":  18,
+                                        "Source":  "School social media post",
+                                        "MedianScore":  null
+                                    },
                         "s360Score":  null,
                         "s360RankMelb":  null,
-                        "s360Url":  null,
+                        "s360Url":  "https://www.schools-360.com.au/schools/northside-christian-college-bundoora-vic",
                         "s360Pillars":  null,
                         "s360Summary":  null,
                         "goodSchoolsUrl":  "https://www.goodschools.com.au/compare-schools/in-bundoora-3083/northside-christian-college",
@@ -14821,7 +14853,7 @@
                                       "goodSchools":  "https://www.goodschools.com.au/compare-schools/in-bundoora-3083/northside-christian-college",
                                       "mySchool":  "https://www.myschool.edu.au/school-search?SchoolName=Northside%20Christian%20College",
                                       "googleReviews":  "https://www.google.com/maps/search/?api=1\u0026query=Northside%20Christian%20College%20Bundoora%20VIC",
-                                      "schools360":  null,
+                                      "schools360":  "https://www.schools-360.com.au/schools/northside-christian-college-bundoora-vic",
                                       "findMySchool":  "https://www.findmyschool.vic.gov.au/"
                                   }
                     },
@@ -22574,10 +22606,18 @@
                                                      "vtac":  67.8
                                                  }
                                     },
-                        "vce2026":  null,
+                        "vce2026":  {
+                                        "MedianAtar":  null,
+                                        "Atar95Plus":  null,
+                                        "Pct40Plus":  null,
+                                        "Atar99Plus":  null,
+                                        "Atar90Plus":  null,
+                                        "Source":  "School social media post",
+                                        "MedianScore":  29
+                                    },
                         "s360Score":  null,
                         "s360RankMelb":  null,
-                        "s360Url":  null,
+                        "s360Url":  "https://www.schools-360.com.au/schools/marymede-catholic-college-south-morang-vic",
                         "s360Pillars":  null,
                         "s360Summary":  null,
                         "goodSchoolsUrl":  "https://www.goodschools.com.au/compare-schools/in-south-morang-3752/marymede-catholic-college",
@@ -22616,7 +22656,7 @@
                                       "goodSchools":  "https://www.goodschools.com.au/compare-schools/in-south-morang-3752/marymede-catholic-college",
                                       "mySchool":  "https://www.myschool.edu.au/school-search?SchoolName=Marymede%20Catholic%20College",
                                       "googleReviews":  "https://www.google.com/maps/search/?api=1\u0026query=Marymede%20Catholic%20College%20South%20Morang%20VIC",
-                                      "schools360":  null,
+                                      "schools360":  "https://www.schools-360.com.au/schools/marymede-catholic-college-south-morang-vic",
                                       "findMySchool":  "https://www.findmyschool.vic.gov.au/"
                                   }
                     },
@@ -23347,14 +23387,22 @@
                                                      "vtac":  70.3
                                                  }
                                     },
-                        "vce2026":  null,
+                        "vce2026":  {
+                                        "MedianAtar":  null,
+                                        "Atar95Plus":  null,
+                                        "Pct40Plus":  null,
+                                        "Atar99Plus":  null,
+                                        "Atar90Plus":  null,
+                                        "Source":  "School social media post",
+                                        "MedianScore":  28
+                                    },
                         "s360Score":  null,
                         "s360RankMelb":  null,
-                        "s360Url":  null,
+                        "s360Url":  "https://www.schools-360.com.au/schools/st-johns-regional-college-dandenong-vic",
                         "s360Pillars":  null,
                         "s360Summary":  null,
                         "goodSchoolsUrl":  null,
-                        "websiteUrl":  null,
+                        "websiteUrl":  "https://www.sjrc.vic.edu.au/",
                         "year12Fee":  null,
                         "year7Fee":  null,
                         "boardingFee":  null,
@@ -23390,7 +23438,7 @@
                                       "goodSchools":  null,
                                       "mySchool":  "https://www.myschool.edu.au/school-search?SchoolName=St%20John\u0027s%20Regional%20College",
                                       "googleReviews":  "https://www.google.com/maps/search/?api=1\u0026query=St%20John\u0027s%20Regional%20College%20Dandenong%20VIC",
-                                      "schools360":  null,
+                                      "schools360":  "https://www.schools-360.com.au/schools/st-johns-regional-college-dandenong-vic",
                                       "findMySchool":  "https://www.findmyschool.vic.gov.au/"
                                   }
                     },
@@ -27729,10 +27777,10 @@
                         "s360Summary":  null,
                         "goodSchoolsUrl":  null,
                         "websiteUrl":  null,
-                        "year12Fee":  10820,
-                        "year7Fee":  9620,
+                        "year12Fee":  9590,
+                        "year7Fee":  9590,
                         "boardingFee":  null,
-                        "feeCheckedDate":  null,
+                        "feeCheckedDate":  "11/12/2026",
                         "feeSource":  "ComparePrivateSchools (2026)",
                         "suburbHousePriceMedian":  737800,
                         "suburbHousePriceSales":  220,
@@ -27750,8 +27798,8 @@
                         "boardingAvailable":  null,
                         "uniformCompulsory":  null,
                         "compositeScore":  37.7,
-                        "valueIndex":  27.3,
-                        "valueIndexBase":  27.3,
+                        "valueIndex":  29.9,
+                        "valueIndexBase":  29.9,
                         "housingAdjustmentApplied":  false,
                         "considerations":  [
                                                "Offers VCE Vocational Major",
