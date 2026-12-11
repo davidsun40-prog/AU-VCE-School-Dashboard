@@ -582,7 +582,6 @@
           </h3>
           <div class="filter-body" id="filterBody">
           <div class="preset-chips">
-            <button class="chip" onclick="applyPreset('all')">All</button>
             <button class="chip" onclick="applyPreset('near5')">&#128205; Near Me (&le;5km)</button>
             <button class="chip" onclick="applyPreset('gov_top')">Top Public &amp; Selective</button>
             <button class="chip" onclick="applyPreset('value')">Best Value</button>
@@ -672,7 +671,6 @@
               <button type="button" class="mpill" data-val="vm" onclick="toggleMulti('features','vm',this)">Offers VCE VM</button>
               <button type="button" class="mpill" data-val="atar26" onclick="toggleMulti('features','atar26',this)">2026 ATAR</button>
               <button type="button" class="mpill" data-val="fee" onclick="toggleMulti('features','fee',this)">Has Fee Data</button>
-              <button type="button" class="mpill" data-val="starred" onclick="toggleMulti('features','starred',this)">Starred</button>
             </div>
           </div>
 
@@ -1505,7 +1503,7 @@ function renderTable() {
     const isStar = !!state.notes[s.id]?.starred;
     const isCmp = state.compareIds.includes(s.id);
     const trend = s.medianTrend4Yr != null && s.medianTrend4Yr !== 0
-      ? (s.medianTrend4Yr > 0 ? `<span class="trend-up">Up +${s.medianTrend4Yr}</span>` : `<span class="trend-dn">Down ${s.medianTrend4Yr}</span>`)
+      ? (s.medianTrend4Yr > 0 ? `<span class="trend-up">&#9650; +${s.medianTrend4Yr}</span>` : `<span class="trend-dn">&#9660; ${s.medianTrend4Yr}</span>`)
       : "";
     const fee = getEffectiveFee(s);
     const feeStr = s.sector === "Government" ? `<span style="color:var(--gov);font-weight:600">$0</span>` : fmtMoney(fee);
