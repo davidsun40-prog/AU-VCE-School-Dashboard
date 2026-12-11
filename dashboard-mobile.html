@@ -324,29 +324,41 @@
     /* Mobile dashboard overrides */
     @media (max-width: 767px) {
       body { font-size: 14px; }
-      header { padding: 12px 14px; }
+      header { padding: 10px 14px; }
       .header-inner { align-items: flex-start; }
       header h1 { font-size: 18px; }
       .subtitle { display: none; }
-      .header-actions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .header-actions .btn { min-height: 44px; justify-content: center; padding: 8px 6px; text-align: center; }
+      .header-actions { display: none; }
       .container { padding: 10px 10px 28px; }
-      .home-bar { padding: 10px; align-items: stretch; }
+      .home-bar { padding: 8px 10px; align-items: stretch; }
       .home-controls { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
       .home-controls label { grid-column: 1 / -1; }
       #suburbPreset { grid-column: 1 / -1; }
       .home-controls input { width: 100% !important; min-height: 44px; }
       .home-controls .btn { grid-column: 1 / -1; min-height: 44px; justify-content: center; }
       #geoStatus { grid-column: 1 / -1; }
-      .zone-pill { width: 100%; justify-content: center; text-align: center; }
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .kpi { padding: 11px; }
-      .kpi-val { font-size: 20px; }
+      .zone-pill { width: 100%; justify-content: center; text-align: center; padding: 5px 10px; }
+      .kpi-grid { display: none; }
       .tabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; }
       .tab-btn { flex: 0 0 auto; min-height: 44px; padding: 9px 12px; }
       .explorer-charts-layout.active { grid-template-columns: 1fr; }
       .filter-card { position: static; }
       .filter-card h3 { align-items: center; }
+      .filter-toggle {
+        width: 100%; min-height: 44px; padding: 8px 10px;
+        display: flex; justify-content: space-between; align-items: center;
+        border: 0; background: transparent; color: var(--text);
+        font-size: 14px; font-weight: 700; cursor: pointer;
+      }
+      .filter-card h3 { flex-wrap: wrap; }
+      .filter-toggle { flex: 1 1 200px; width: auto; }
+      .filter-toggle::after { content: "\25BC"; font-size: 11px; color: var(--muted); }
+      .filter-card.mobile-open .filter-toggle::after { content: "\25B2"; }
+      .filter-card.mobile-open .filter-reset-row { display: block; }
+      .filter-body { display: none; }
+      .filter-card.mobile-open .filter-body { display: block; }
+      .filter-reset-row { display: none; }
+      .filter-card h3 > .filter-reset-row { margin-left: auto; }
       .preset-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .chip, .mpill { min-height: 44px; justify-content: center; }
       .mpill { padding: 8px 10px; }
@@ -357,8 +369,21 @@
       .table-toolbar { align-items: stretch; }
       .table-toolbar > * { width: 100%; }
       .table-wrap { max-height: 68vh; }
-      table { min-width: 820px; }
+      table { min-width: 0; width: 100%; table-layout: fixed; }
       thead th, tbody td { padding: 10px 8px; }
+      table th:nth-child(1), table td:nth-child(1) { width: 68px; }
+      table th:nth-child(2), table td:nth-child(2) { width: auto; }
+      table th:nth-child(3), table td:nth-child(3) { width: 62px; }
+      table th:nth-child(7), table td:nth-child(7) { width: 74px; }
+      table th:nth-child(4), table td:nth-child(4),
+      table th:nth-child(5), table td:nth-child(5),
+      table th:nth-child(6), table td:nth-child(6),
+      table th:nth-child(8), table td:nth-child(8),
+      table th:nth-child(9), table td:nth-child(9),
+      table th:nth-child(10), table td:nth-child(10) { display: none; }
+      .school-sub { display: block; }
+      .school-sub > span:nth-child(n+3) { display: none; }
+      .table-toolbar .subtitle { display: none; }
       .charts-grid { grid-template-columns: 1fr; }
       .chart-box { height: 300px; }
       .planner-controls { grid-template-columns: 1fr; }
@@ -369,7 +394,10 @@
       .modal-grid { grid-template-columns: 1fr; }
       .compare-wrap { padding: 8px; }
       .compare-table th, .compare-table td { min-width: 150px; }
+      .mobile-page-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+      .mobile-page-actions .btn { min-height: 44px; justify-content: center; text-align: center; }
     }
+    .mobile-page-actions { display: none; }
   </style>
 </head>
 <body>
@@ -436,11 +464,14 @@
 
     <!-- EXPLORER, CHARTS, AND AFFORDABILITY SHARE FILTERS -->
     <div id="explorer-charts-layout" class="explorer-charts-layout active">
-      <aside class="filter-card">
+      <aside class="filter-card" id="mobileFilterCard">
           <h3>
-            <span>Smart Filters <span class="fg-sub">(multi-select)</span></span>
-            <button class="btn btn-sm" onclick="resetFilters()">Reset</button>
+            <button type="button" class="filter-toggle" id="filterToggle" aria-expanded="false" aria-controls="filterBody" onclick="toggleMobileFilters()">
+              <span>Smart Filters <span class="fg-sub">(tap to expand)</span></span>
+            </button>
+            <span class="filter-reset-row"><button type="button" class="btn btn-sm" onclick="resetFilters()">Reset</button></span>
           </h3>
+          <div class="filter-body" id="filterBody">
           <div class="preset-chips">
             <button class="chip" onclick="applyPreset('all')">All</button>
             <button class="chip" onclick="applyPreset('near5')">&#128205; Near Me (&le;5km)</button>
@@ -547,6 +578,7 @@
           <div class="fg">
             <label><span>Max Annual Tuition Fee</span><span id="lblMaxFee">Any</span></label>
             <input type="range" id="fMaxFee" min="0" max="50000" step="2500" value="50000" oninput="applyFilters()" />
+          </div>
           </div>
       </aside>
       <div class="explorer-charts-content">
@@ -749,6 +781,15 @@
           <p>Schools missing the selected tuition fee, mortgage price basis, VCE Composite, or Value Index may be excluded. The summary above the results reports exclusions and schools that exceed the budget.</p>
         </div>
       </div>
+    </div>
+
+    <div class="mobile-page-actions" aria-label="Dashboard actions">
+      <button class="btn" onclick="switchTab('compare')">Compare (<span id="bottomCompareCount">0</span>)</button>
+      <button class="btn" onclick="exportFilteredCsv()">Export Filtered CSV</button>
+      <button class="btn" onclick="exportUserNotes()">Backup Notes</button>
+      <label class="btn" style="cursor:pointer;">
+        Restore Notes <input type="file" accept=".json" style="display:none" onchange="importUserNotes(event)" />
+      </label>
     </div>
   </div>
 
@@ -1428,6 +1469,7 @@ function toggleCompare(id) {
 function updateCompareBadges() {
   document.getElementById("compareCount").textContent = state.compareIds.length;
   document.getElementById("compareTabCnt").textContent = state.compareIds.length;
+  document.getElementById("bottomCompareCount").textContent = state.compareIds.length;
 }
 
 function openDossier(id) {
@@ -1799,6 +1841,16 @@ function renderAffordabilityPlanner() {
       Score = ${performanceWeight}% VCE composite-score percentile + ${affordabilityWeight}% affordability percentile (lower annual cost as a share of income is better) + ${valueWeight}% value-index percentile, among schools that fit this budget.
       ${isMortgage ? "The house-price input is a school-suburb proxy, not a measured catchment median. The mortgage budget uses an estimated absolute repayment; the value index may also include a relative housing adjustment." : "Government-school amount is compulsory tuition only; voluntary contributions and other costs are excluded."}
     </div>`;
+}
+
+function toggleMobileFilters() {
+  const card = document.getElementById("mobileFilterCard");
+  const toggle = document.getElementById("filterToggle");
+  const open = !card.classList.contains("mobile-open");
+  card.classList.toggle("mobile-open", open);
+  toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  const label = toggle.querySelector(".fg-sub");
+  if (label) label.textContent = open ? "(tap to collapse)" : "(tap to expand)";
 }
 
 function switchTab(name) {
