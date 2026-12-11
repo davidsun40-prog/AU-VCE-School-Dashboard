@@ -1,6 +1,25 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      if (params.has("view")) return;
+
+      const ua = navigator.userAgent || "";
+      const width = window.innerWidth || document.documentElement.clientWidth;
+      const file = location.pathname.split("/").pop().toLowerCase();
+      const phoneUa = /Android.*Mobile|iPhone|iPod|BlackBerry|Opera Mini|IEMobile|Windows Phone/i.test(ua);
+      const tabletUa = /iPad|Android(?!.*Mobile)|Tablet|Silk|Kindle|Nexus (7|9|10)/i.test(ua);
+      const targetFile = phoneUa || width < 768
+        ? "dashboard-mobile.html"
+        : (tabletUa || (width >= 768 && width <= 1024))
+          ? "dashboard-tablet.html"
+          : "dashboard.html";
+
+      if (file !== targetFile) location.replace(targetFile + location.search + location.hash);
+    }());
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VCE School Dashboard</title>
@@ -488,13 +507,13 @@
             <div style="display:flex;gap:8px;align-items:center;">
               <label style="font-size:12px;color:var(--muted);font-weight:600;">Sort by:</label>
               <select id="sortSelect" onchange="setSortFromSelect()">
-                <option value="compositeScore:desc">Composite Score (High → Low)</option>
-                <option value="medianScore:desc">Median Study Score (High → Low)</option>
-                <option value="pct40Plus:desc">% Study Scores 40+ (High → Low)</option>
-                <option value="valueIndex:desc">Value-for-Money Index (High → Low)</option>
+                <option value="compositeScore:desc">Composite Score (High â†’ Low)</option>
+                <option value="medianScore:desc">Median Study Score (High â†’ Low)</option>
+                <option value="pct40Plus:desc">% Study Scores 40+ (High â†’ Low)</option>
+                <option value="valueIndex:desc">Value-for-Money Index (High â†’ Low)</option>
                 <option value="s360Score:desc">Schools360 Holistic Rating</option>
-                <option value="year12Fee:asc">Tuition Fee (Low → High)</option>
-                <option value="year12Fee:desc">Tuition Fee (High → Low)</option>
+                <option value="year12Fee:asc">Tuition Fee (Low â†’ High)</option>
+                <option value="year12Fee:desc">Tuition Fee (High â†’ Low)</option>
                 <option value="distanceKm:asc">Distance from Home (Nearest)</option>
                 <option value="cohortSize:desc">Cohort Size (Largest)</option>
               </select>
@@ -530,7 +549,7 @@
             </div>
             <div class="chart-card">
               <h3>4-Year VCAA Median Study Score Trends (Top &amp; Shortlisted)</h3>
-              <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Tracks 2022 → 2025 official VCAA trajectories. Star schools to feature them here!</div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Tracks 2022 â†’ 2025 official VCAA trajectories. Star schools to feature them here!</div>
               <div class="chart-box"><canvas id="trendChart"></canvas></div>
             </div>
             <div class="chart-card">
@@ -539,7 +558,7 @@
             </div>
             <div class="chart-card">
               <h3>Top 15 Value-for-Money Schools</h3>
-              <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Zoned Government index = fee-only index × (median across school suburbs ÷ reported school-suburb price, or nearest priced suburb proxy within 5 km). This is not a zone-wide median; other schools retain the fee-based index.</div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Zoned Government index = fee-only index Ã— (median across school suburbs Ã· reported school-suburb price, or nearest priced suburb proxy within 5 km). This is not a zone-wide median; other schools retain the fee-based index.</div>
               <div class="chart-box"><canvas id="valueChart"></canvas></div>
             </div>
           </div>
@@ -597,7 +616,7 @@
               <div class="fg">
                 <label for="affordabilityWeight">Affordability weight (%)</label>
                 <input id="affordabilityWeight" type="number" min="0" max="100" step="5" value="20" oninput="renderAffordabilityPlanner()" />
-                <div class="planner-help" id="affordabilityWeightSummary">60% performance · 20% affordability · 20% value</div>
+                <div class="planner-help" id="affordabilityWeightSummary">60% performance Â· 20% affordability Â· 20% value</div>
                 <div class="planner-help">The remaining weight goes to value; the first two weights must total 100% or less.</div>
               </div>
             </div>
@@ -623,33 +642,33 @@
       <div class="guide-grid">
         <div class="guide-card">
           <h3>1. Interpreting VCE Results (VCAA vs ATAR)</h3>
-          <p><strong>Median Study Score (State avg = 30):</strong> Represents the middle subject score. Top schools sit at 34–37. Note that a 1-point difference (e.g., 34 vs 35) is meaningful across hundreds of scores.</p>
-          <p><strong>% of Study Scores 40+:</strong> A study score of 40+ puts a student in roughly the top 8–9% of the state in that subject. High 40+ % (25%+) indicates deep high-achiever culture.</p>
+          <p><strong>Median Study Score (State avg = 30):</strong> Represents the middle subject score. Top schools sit at 34â€“37. Note that a 1-point difference (e.g., 34 vs 35) is meaningful across hundreds of scores.</p>
+          <p><strong>% of Study Scores 40+:</strong> A study score of 40+ puts a student in roughly the top 8â€“9% of the state in that subject. High 40+ % (25%+) indicates deep high-achiever culture.</p>
           <p><strong>VTAC Tertiary Application %:</strong> Check what proportion apply for university. Some schools have strong VET/VCE VM pathways alongside VCE.</p>
         </div>
         <div class="guide-card">
           <h3>2. Watch Out for Cohort Size &amp; Emerging Traps</h3>
-          <p><strong>Small Cohorts (&le;25 students):</strong> One or two exceptional or struggling students can swing a small school's median by 3–5 points year to year. Always inspect the 4-year trend (2022–2025).</p>
-          <p><strong>Emerging / Accelerated-Only Cohorts:</strong> Newly opened schools whose Year 11 students sit only 1–2 accelerated Unit 3/4 subjects (and have no Year 12 VTAC data yet) can temporarily post artificially high 40+ % or medians.</p>
+          <p><strong>Small Cohorts (&le;25 students):</strong> One or two exceptional or struggling students can swing a small school's median by 3â€“5 points year to year. Always inspect the 4-year trend (2022â€“2025).</p>
+          <p><strong>Emerging / Accelerated-Only Cohorts:</strong> Newly opened schools whose Year 11 students sit only 1â€“2 accelerated Unit 3/4 subjects (and have no Year 12 VTAC data yet) can temporarily post artificially high 40+ % or medians.</p>
         </div>
         <div class="guide-card">
           <h3>3. Selective Entry vs. Zoned Value-Add</h3>
-          <p><strong>Selective Government Schools</strong> (Melbourne High, Mac.Robertson, Nossal, Suzanne Cory) admit the top ~5% via Year 8 entrance exams — so their 36–37 medians reflect both peer effects and pre-selection.</p>
-          <p><strong>Zoned Public Stars</strong> (e.g., Balwyn, Glen Waverley, McKinnon, Box Hill, Camberwell, Melbourne Girls' College) have open neighborhood intakes yet still hit 32–34 medians — strong indicators of teaching &amp; culture.</p>
+          <p><strong>Selective Government Schools</strong> (Melbourne High, Mac.Robertson, Nossal, Suzanne Cory) admit the top ~5% via Year 8 entrance exams â€” so their 36â€“37 medians reflect both peer effects and pre-selection.</p>
+          <p><strong>Zoned Public Stars</strong> (e.g., Balwyn, Glen Waverley, McKinnon, Box Hill, Camberwell, Melbourne Girls' College) have open neighborhood intakes yet still hit 32â€“34 medians â€” strong indicators of teaching &amp; culture.</p>
         </div>
         <div class="guide-card">
           <h3>4. True Total Cost of Private Tuition</h3>
-          <p>Advertised Year 12 fees ($30k–$47k/yr) rarely tell the whole story. Factor in: <strong>Year 7–12 cumulative cost</strong> (~$180k–$270k per child), annual fee inflation (~4–6%/yr), non-refundable enrolment/capital levies ($1,500–$4,000), laptops, uniforms, and compulsory camps/music tours.</p>
-          <p>Compare that against buying inside a high-performing <strong>2027 Government Zone</strong> or targeting academic/music scholarships (typically open 12–18 months ahead).</p>
+          <p>Advertised Year 12 fees ($30kâ€“$47k/yr) rarely tell the whole story. Factor in: <strong>Year 7â€“12 cumulative cost</strong> (~$180kâ€“$270k per child), annual fee inflation (~4â€“6%/yr), non-refundable enrolment/capital levies ($1,500â€“$4,000), laptops, uniforms, and compulsory camps/music tours.</p>
+          <p>Compare that against buying inside a high-performing <strong>2027 Government Zone</strong> or targeting academic/music scholarships (typically open 12â€“18 months ahead).</p>
         </div>
         <div class="guide-card">
           <h3>5. Curriculum, Breadth &amp; Pathways</h3>
-          <p><strong>Subject Breadth:</strong> Larger schools (35–65+ VCE studies) let students pick niche languages, Specialist Maths, Physics, or Extension programs without timetable clashes.</p>
+          <p><strong>Subject Breadth:</strong> Larger schools (35â€“65+ VCE studies) let students pick niche languages, Specialist Maths, Physics, or Extension programs without timetable clashes.</p>
           <p><strong>IB Diploma vs VCE:</strong> Several top Melbourne schools offer the International Baccalaureate (IB), which suits all-rounders strong across 6 subjects + Theory of Knowledge + Extended Essay, while VCE allows heavier STEM or Humanities specialization.</p>
         </div>
         <div class="guide-card">
           <h3>6. Wellbeing, Culture, Gender &amp; Commute</h3>
-          <p><strong>Commute Tax:</strong> A 50-minute each-way commute costs ~8+ hours/week during crucial Year 11–12 study periods. Use the Distance filter &amp; check train/tram lines.</p>
+          <p><strong>Commute Tax:</strong> A 50-minute each-way commute costs ~8+ hours/week during crucial Year 11â€“12 study periods. Use the Distance filter &amp; check train/tram lines.</p>
           <p><strong>Wellbeing &amp; Reviews:</strong> Balance academic metrics with Schools360 Wellbeing/Environment scores, Google Reviews, local parent commentary (Homely/Reddit), and physical Open Days to judge pastoral care and pressure levels.</p>
         </div>
         <div class="guide-card">
@@ -657,26 +676,26 @@
           <p><strong>Gross annual household income:</strong> Enter income before tax. The planner does not estimate take-home pay or tax and uses the income only in this page.</p>
           <p><strong>Annual tuition fee:</strong> Includes Catholic and Independent schools only, using the selected Year 7 or Year 12 annual fee. Government schools are excluded; schools without a fee for the selected year are also excluded. This is one year's fee, not the total cost of schooling.</p>
           <p><strong>30-year school-zone mortgage:</strong> Includes Zoned Government schools only. The active Rankings &amp; Explorer filters apply to both scenarios.</p>
-          <p><strong>Annual budget:</strong> Gross income × the selected budget percentage. The default is 10% for tuition and 30% for mortgage payments. This is a hard affordability cutoff; only schools whose estimated annual cost is at or below it are ranked. It is a planning assumption, not a financial or lending assessment.</p>
+          <p><strong>Annual budget:</strong> Gross income Ã— the selected budget percentage. The default is 10% for tuition and 30% for mortgage payments. This is a hard affordability cutoff; only schools whose estimated annual cost is at or below it are ranked. It is a planning assumption, not a financial or lending assessment.</p>
         </div>
         <div class="guide-card">
           <h3>8. Mortgage Estimate</h3>
           <p><strong>House-price source:</strong> Uses the reported median house-sale price for the school's suburb. If unavailable, it uses the nearest different school suburb with a reported price within 5 km and labels it as a proxy. Neither figure is a school-zone median. The reported period and sales count are shown in the school's data.</p>
-          <p><strong>Loan principal:</strong> House price × (1 − deposit percentage). Defaults are a 20% deposit, 6% annual interest, and 30 years (360 monthly payments).</p>
-          <p><strong>Monthly principal-and-interest payment:</strong> For a non-zero monthly rate <em>r</em>, payment = principal × <em>r</em> ÷ [1 − (1 + <em>r</em>)<sup>−360</sup>], where <em>r</em> = annual interest rate ÷ 12. At 0% interest, principal is divided by 360. The annual mortgage cost is the monthly payment × 12.</p>
+          <p><strong>Loan principal:</strong> House price Ã— (1 âˆ’ deposit percentage). Defaults are a 20% deposit, 6% annual interest, and 30 years (360 monthly payments).</p>
+          <p><strong>Monthly principal-and-interest payment:</strong> For a non-zero monthly rate <em>r</em>, payment = principal Ã— <em>r</em> Ã· [1 âˆ’ (1 + <em>r</em>)<sup>âˆ’360</sup>], where <em>r</em> = annual interest rate Ã· 12. At 0% interest, principal is divided by 360. The annual mortgage cost is the monthly payment Ã— 12.</p>
           <p>The estimate excludes taxes, insurance, maintenance, transaction costs, fees, other debts, and changes in interest rates.</p>
         </div>
         <div class="guide-card">
           <h3>9. VCE Composite &amp; Value Index</h3>
           <p><strong>VCAA Median:</strong> The school's reported median VCE study score for the latest available year; it is a separate raw result, not the planner's final recommendation score.</p>
-          <p><strong>VCE Composite:</strong> First builds an academic score from 45% normalized median study score, 35% normalized share of study scores at 40+, 10% VTAC application rate, and 10% completion rate. The median is scaled as ((median − 20) ÷ 18) × 100 and capped at 0–100; the 40+ share is scaled as (percentage ÷ 40) × 100 and capped at 0–100. If the 40+ share is missing, the normalized median is used instead. Missing VTAC or completion data use 75% or 95%, respectively. When available, the final composite is 65% academic score + 35% Schools360 score; otherwise it uses the available component. Non-established cohorts receive an 18-point penalty (minimum 0). The result is rounded to one decimal.</p>
-          <p><strong>Value Index:</strong> The fee-based baseline is Composite Score ÷ ((effective annual fee + $3,000) ÷ $10,000). The effective fee is Year 12 if available, otherwise Year 7; Government schools use a $1,000 internal baseline fee, not an actual tuition charge. For Zoned Government schools, the baseline is multiplied by (Melbourne school-suburb benchmark median ÷ the school's suburb median). A labelled nearby-suburb proxy may supply the latter when needed. Higher local housing prices therefore reduce the adjusted index. Other schools retain the fee-based baseline.</p>
+          <p><strong>VCE Composite:</strong> First builds an academic score from 45% normalized median study score, 35% normalized share of study scores at 40+, 10% VTAC application rate, and 10% completion rate. The median is scaled as ((median âˆ’ 20) Ã· 18) Ã— 100 and capped at 0â€“100; the 40+ share is scaled as (percentage Ã· 40) Ã— 100 and capped at 0â€“100. If the 40+ share is missing, the normalized median is used instead. Missing VTAC or completion data use 75% or 95%, respectively. When available, the final composite is 65% academic score + 35% Schools360 score; otherwise it uses the available component. Non-established cohorts receive an 18-point penalty (minimum 0). The result is rounded to one decimal.</p>
+          <p><strong>Value Index:</strong> The fee-based baseline is Composite Score Ã· ((effective annual fee + $3,000) Ã· $10,000). The effective fee is Year 12 if available, otherwise Year 7; Government schools use a $1,000 internal baseline fee, not an actual tuition charge. For Zoned Government schools, the baseline is multiplied by (Melbourne school-suburb benchmark median Ã· the school's suburb median). A labelled nearby-suburb proxy may supply the latter when needed. Higher local housing prices therefore reduce the adjusted index. Other schools retain the fee-based baseline.</p>
         </div>
         <div class="guide-card">
           <h3>10. Affordability Score &amp; Recommendation</h3>
-          <p><strong>% gross income:</strong> Estimated annual tuition or mortgage cost ÷ gross annual household income × 100. Lower is more affordable.</p>
+          <p><strong>% gross income:</strong> Estimated annual tuition or mortgage cost Ã· gross annual household income Ã— 100. Lower is more affordable.</p>
           <p><strong>Recommendation score:</strong> Among schools that pass the budget and have both a VCE Composite and Value Index, the planner converts VCE Composite, Value Index, and % gross income into percentile ranks within that filtered group. Higher VCE and Value percentiles are better; the affordability score is the inverse of the cost-share percentile, so a lower cost share scores higher. Ties use a mid-rank. If only one school is ranked, each percentile is 100.</p>
-          <p><strong>Weighted total:</strong> VCE percentile × VCE performance weight + affordability percentile × affordability weight + Value Index percentile × remaining value weight. Defaults are 60% / 20% / 20%; the value weight is whatever remains after the other two. These weights change ranking, not the budget cutoff. The planner displays at most the top 20; distance is shown for reference and affects eligibility only when a distance filter is active.</p>
+          <p><strong>Weighted total:</strong> VCE percentile Ã— VCE performance weight + affordability percentile Ã— affordability weight + Value Index percentile Ã— remaining value weight. Defaults are 60% / 20% / 20%; the value weight is whatever remains after the other two. These weights change ranking, not the budget cutoff. The planner displays at most the top 20; distance is shown for reference and affects eligibility only when a distance filter is active.</p>
           <p>Schools missing the selected tuition fee, mortgage price basis, VCE Composite, or Value Index may be excluded. The summary above the results reports exclusions and schools that exceed the budget.</p>
         </div>
       </div>
@@ -727,7 +746,7 @@ function esc(s) {
 }
 
 function fmtMoney(v) {
-  if (v === null || v === undefined || isNaN(v)) return "—";
+  if (v === null || v === undefined || isNaN(v)) return "â€”";
   return "$" + Math.round(v).toLocaleString("en-AU");
 }
 
@@ -815,7 +834,7 @@ function recalcDistancesAndZone() {
   const el = document.getElementById("homeZoneResult");
   if (zonedName) {
     const match = ALL_SCHOOLS.find(x => x.name.toLowerCase() === zonedName.toLowerCase());
-    const extra = match ? ` (VCAA Med: ${match.medianScore ?? '—'}, ${match.distanceKm ?? '—'} km)` : "";
+    const extra = match ? ` (VCAA Med: ${match.medianScore ?? 'â€”'}, ${match.distanceKm ?? 'â€”'} km)` : "";
     el.innerHTML = `2027 Gov Zone: <strong>${esc(zonedName)}</strong>${esc(extra)}`;
     el.style.background = "var(--gov-bg)";
     el.style.color = "#065f46";
@@ -889,7 +908,7 @@ function buildSearchCatalog() {
       suburb: s.suburb || "",
       postcode: s.postcode || "",
       label: s.name,
-      sublabel: `${s.suburb || ""} ${s.postcode || ""} · ${s.sector}`
+      sublabel: `${s.suburb || ""} ${s.postcode || ""} Â· ${s.sector}`
     });
     if (s.suburb) {
       const k = s.suburb.toLowerCase();
@@ -908,10 +927,10 @@ function buildSearchCatalog() {
   }
   searchCatalog.schools = schList.sort((a,b) => a.name.localeCompare(b.name));
   searchCatalog.suburbs = [...subMap.values()].sort((a,b) => a.label.localeCompare(b.label)).map(x => ({
-    ...x, sublabel: `${x.count} school${x.count>1?"s":""} · ${[...x.postcodes].slice(0,2).join(", ")}`
+    ...x, sublabel: `${x.count} school${x.count>1?"s":""} Â· ${[...x.postcodes].slice(0,2).join(", ")}`
   }));
   searchCatalog.postcodes = [...pcMap.values()].sort((a,b) => a.label.localeCompare(b.label)).map(x => ({
-    ...x, sublabel: `${x.count} school${x.count>1?"s":""} · ${[...x.suburbs].slice(0,3).join(", ")}`
+    ...x, sublabel: `${x.count} school${x.count>1?"s":""} Â· ${[...x.suburbs].slice(0,3).join(", ")}`
   }));
 }
 
@@ -1096,8 +1115,8 @@ function applyFilters() {
 
   document.getElementById("lblMinMed").textContent = minMed <= 20 ? "Any" : `${minMed}+`;
   document.getElementById("lblMinP40").textContent = `${minP40}%+`;
-  document.getElementById("lblMaxFee").textContent = maxFee >= 50000 ? "Any" : (maxFee === 0 ? "$0 (Gov)" : `≤ ${fmtMoney(maxFee)}`);
-  document.getElementById("lblMaxDist").textContent = maxDist >= 60 ? "Any" : `≤ ${maxDist} km`;
+  document.getElementById("lblMaxFee").textContent = maxFee >= 50000 ? "Any" : (maxFee === 0 ? "$0 (Gov)" : `â‰¤ ${fmtMoney(maxFee)}`);
+  document.getElementById("lblMaxDist").textContent = maxDist >= 60 ? "Any" : `â‰¤ ${maxDist} km`;
 
   const schoolTags = searchTags.filter(t => t.type === "school").map(t => t.value);
   const suburbTags = searchTags.filter(t => t.type === "suburb").map(t => t.value);
@@ -1243,8 +1262,8 @@ function scoreColor(v) {
 function renderKpis() {
   const f = state.filtered;
   const meds = f.map(x => x.medianScore).filter(x => x != null);
-  const avgMed = meds.length ? (meds.reduce((a,b) => a+b, 0) / meds.length).toFixed(1) : "—";
-  const topMed = meds.length ? Math.max(...meds) : "—";
+  const avgMed = meds.length ? (meds.reduce((a,b) => a+b, 0) / meds.length).toFixed(1) : "â€”";
+  const topMed = meds.length ? Math.max(...meds) : "â€”";
   const bestVal = [...f].filter(x => x.valueIndex != null && x.cohortReliability === "Established")
     .sort((a,b) => b.valueIndex - a.valueIndex)[0];
   const count26 = f.filter(x => x.vce2026 != null).length;
@@ -1254,7 +1273,7 @@ function renderKpis() {
     <div class="kpi">
       <div class="kpi-label">Matching Schools</div>
       <div class="kpi-val">${f.length} <span style="font-size:13px;font-weight:500;color:var(--muted)">/ ${ALL_SCHOOLS.length}</span></div>
-      <div class="kpi-sub">${f.filter(x=>x.sector==='Government').length} Gov · ${f.filter(x=>x.sector==='Catholic').length} Cath · ${f.filter(x=>x.sector==='Independent').length} Ind</div>
+      <div class="kpi-sub">${f.filter(x=>x.sector==='Government').length} Gov Â· ${f.filter(x=>x.sector==='Catholic').length} Cath Â· ${f.filter(x=>x.sector==='Independent').length} Ind</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">VCAA Median Study Score</div>
@@ -1263,13 +1282,13 @@ function renderKpis() {
     </div>
     <div class="kpi">
       <div class="kpi-label">Best Value-for-Money</div>
-      <div class="kpi-val" style="font-size:17px;line-height:1.25;">${bestVal ? esc(bestVal.name) : "—"}</div>
-      <div class="kpi-sub">${bestVal ? `Med ${bestVal.medianScore ?? '—'} · ${bestVal.pct40Plus ?? '—'}% 40+ · Value ${bestVal.valueIndex}` : "Adjust filters"}</div>
+      <div class="kpi-val" style="font-size:17px;line-height:1.25;">${bestVal ? esc(bestVal.name) : "â€”"}</div>
+      <div class="kpi-sub">${bestVal ? `Med ${bestVal.medianScore ?? 'â€”'} Â· ${bestVal.pct40Plus ?? 'â€”'}% 40+ Â· Value ${bestVal.valueIndex}` : "Adjust filters"}</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Live 2026 ATAR &amp; Shortlist</div>
       <div class="kpi-val">${count26} <span style="font-size:13px;font-weight:500;color:var(--muted)">2026 releases</span></div>
-      <div class="kpi-sub">${starredCnt} starred · ${state.compareIds.length}/5 in comparison</div>
+      <div class="kpi-sub">${starredCnt} starred Â· ${state.compareIds.length}/5 in comparison</div>
     </div>
   `;
 }
@@ -1285,20 +1304,20 @@ function renderTable() {
     const isStar = !!state.notes[s.id]?.starred;
     const isCmp = state.compareIds.includes(s.id);
     const trend = s.medianTrend4Yr != null && s.medianTrend4Yr !== 0
-      ? (s.medianTrend4Yr > 0 ? `<span class="trend-up">▲+${s.medianTrend4Yr}</span>` : `<span class="trend-dn">▼${s.medianTrend4Yr}</span>`)
+      ? (s.medianTrend4Yr > 0 ? `<span class="trend-up">â–²+${s.medianTrend4Yr}</span>` : `<span class="trend-dn">â–¼${s.medianTrend4Yr}</span>`)
       : "";
     const fee = getEffectiveFee(s);
     const feeStr = s.sector === "Government" ? `<span style="color:var(--gov);font-weight:600">$0</span>` : fmtMoney(fee);
-    const atar26 = s.vce2026?.MedianAtar != null ? `<strong>${s.vce2026.MedianAtar}</strong>` : "—";
+    const atar26 = s.vce2026?.MedianAtar != null ? `<strong>${s.vce2026.MedianAtar}</strong>` : "â€”";
     const relWarn = s.cohortReliability !== "Established" ? `<span class="badge b-warn" title="${esc(s.cohortReliability)}">! ${esc(s.cohortReliability)}</span>` : "";
     const ibBadge = s.offersIB ? `<span class="badge b-neutral">IB</span>` : "";
-    const websiteLink = s.websiteUrl ? `<a class="school-website-link" href="${esc(s.websiteUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Official website ↗</a>` : "";
+    const websiteLink = s.websiteUrl ? `<a class="school-website-link" href="${esc(s.websiteUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Official website â†—</a>` : "";
 
     return `<tr onclick="openDossier('${esc(s.id)}')">
       <td>
         <div style="display:flex;align-items:center;gap:6px;">
           <span style="color:var(--muted);font-size:12px;min-width:22px;">${idx + 1}</span>
-          <span class="score-pill" style="${scoreColor(s.compositeScore)}">${s.compositeScore ?? "—"}</span>
+          <span class="score-pill" style="${scoreColor(s.compositeScore)}">${s.compositeScore ?? "â€”"}</span>
         </div>
       </td>
       <td>
@@ -1306,21 +1325,21 @@ function renderTable() {
         <div class="school-sub">
           ${sectorBadge(s)}
           <span>${esc(s.suburb)} ${esc(s.postcode || "")}</span>
-          <span>· ${esc(s.gender)}</span>
-          ${s.cohortSize ? `<span>· Cohort ${s.cohortSize}</span>` : ""}
+          <span>Â· ${esc(s.gender)}</span>
+          ${s.cohortSize ? `<span>Â· Cohort ${s.cohortSize}</span>` : ""}
           ${ibBadge} ${relWarn}
           ${websiteLink}
         </div>
       </td>
-      <td><strong>${s.medianScore ?? "—"}</strong> ${trend}</td>
-      <td>${s.pct40Plus != null ? s.pct40Plus + "%" : "—"}</td>
+      <td><strong>${s.medianScore ?? "â€”"}</strong> ${trend}</td>
+      <td>${s.pct40Plus != null ? s.pct40Plus + "%" : "â€”"}</td>
       <td>${atar26}</td>
-      <td>${s.s360Score != null ? `<strong>${s.s360Score}%</strong>` : "—"}</td>
+      <td>${s.s360Score != null ? `<strong>${s.s360Score}%</strong>` : "â€”"}</td>
       <td>${feeStr}</td>
-      <td title="${esc(getValueIndexBasis(s))}">${s.valueIndex ?? "—"}</td>
-      <td>${s.distanceKm != null ? s.distanceKm + " km" : "—"}</td>
+      <td title="${esc(getValueIndexBasis(s))}">${s.valueIndex ?? "â€”"}</td>
+      <td>${s.distanceKm != null ? s.distanceKm + " km" : "â€”"}</td>
       <td onclick="event.stopPropagation();" style="white-space:nowrap;">
-        <button class="star-btn ${isStar ? "starred" : ""}" title="Star shortlist" onclick="toggleStar('${esc(s.id)}')">★</button>
+        <button class="star-btn ${isStar ? "starred" : ""}" title="Star shortlist" onclick="toggleStar('${esc(s.id)}')">â˜…</button>
         <label style="font-size:11px;cursor:pointer;margin-left:4px;" title="Add to comparison">
           <input type="checkbox" ${isCmp ? "checked" : ""} onchange="toggleCompare('${esc(s.id)}')" /> Cmp
         </label>
@@ -1365,14 +1384,14 @@ function openDossier(id) {
   const s = ALL_SCHOOLS.find(x => x.id === id);
   if (!s) return;
   const noteObj = state.notes[id] || {};
-  const fee12 = s.sector === "Government" ? "$0 compulsory (voluntary ~$300–$2,000)" : fmtMoney(s.year12Fee);
+  const fee12 = s.sector === "Government" ? "$0 compulsory (voluntary ~$300â€“$2,000)" : fmtMoney(s.year12Fee);
   const fee7 = s.sector === "Government" ? "$0 compulsory" : fmtMoney(s.year7Fee);
-  const sixYrEst = (s.year7Fee && s.year12Fee) ? fmtMoney(((s.year7Fee + s.year12Fee) / 2) * 6) : (s.year12Fee ? fmtMoney(s.year12Fee * 6) : "—");
+  const sixYrEst = (s.year7Fee && s.year12Fee) ? fmtMoney(((s.year7Fee + s.year12Fee) / 2) * 6) : (s.year12Fee ? fmtMoney(s.year12Fee * 6) : "â€”");
 
   const yrs = Object.keys(s.history || {}).sort();
   const histRows = yrs.map(y => {
     const h = s.history[y];
-    return `<tr><td>${y}</td><td><strong>${h.median ?? "—"}</strong></td><td>${h.pct40 != null ? h.pct40 + "%" : "—"}</td><td>${h.cohort ?? "—"}</td><td>${h.vtac != null ? h.vtac + "%" : "—"}</td><td>${h.comp != null ? h.comp + "%" : "—"}</td></tr>`;
+    return `<tr><td>${y}</td><td><strong>${h.median ?? "â€”"}</strong></td><td>${h.pct40 != null ? h.pct40 + "%" : "â€”"}</td><td>${h.cohort ?? "â€”"}</td><td>${h.vtac != null ? h.vtac + "%" : "â€”"}</td><td>${h.comp != null ? h.comp + "%" : "â€”"}</td></tr>`;
   }).join("");
 
   let pillarsHtml = `<div style="font-size:12px;color:var(--muted);">5-pillar breakdown not fetched for this school (run collector with higher <code>-DeepEnrichTop</code> or click Schools360 link below).</div>`;
@@ -1399,12 +1418,12 @@ function openDossier(id) {
     ["GoodSchools Scholarships", links.goodSchools ? links.goodSchools + "/scholarships" : null],
     ["Schools360 Profile", links.schools360],
     ["FindMySchool VIC", links.findMySchool]
-  ].filter(x => x[1]).map(([lbl, url]) => `<a class="btn btn-sm" href="${esc(url)}" target="_blank" rel="noopener">${esc(lbl)} ↗</a>`).join("");
+  ].filter(x => x[1]).map(([lbl, url]) => `<a class="btn btn-sm" href="${esc(url)}" target="_blank" rel="noopener">${esc(lbl)} â†—</a>`).join("");
   const vce26Html = s.vce2026 ? `
     <div class="box" style="border-color:#93c5fd;background:#eff6ff;">
       <h4>Early 2026 VCE / ATAR Release (${esc(s.vce2026.Source || "School release")})</h4>
-      <div>Median ATAR: <strong>${s.vce2026.MedianAtar ?? "—"}</strong> · Median Score: <strong>${s.vce2026.MedianScore ?? "—"}</strong> · 40+: <strong>${s.vce2026.Pct40Plus != null ? s.vce2026.Pct40Plus + "%" : "—"}</strong></div>
-      <div style="font-size:12px;color:#1e40af;margin-top:4px;">ATAR 90+: ${s.vce2026.Atar90Plus != null ? s.vce2026.Atar90Plus + "%" : "—"} · ATAR 95+: ${s.vce2026.Atar95Plus != null ? s.vce2026.Atar95Plus + "%" : "—"} · ATAR 99+: ${s.vce2026.Atar99Plus != null ? s.vce2026.Atar99Plus + "%" : "—"}</div>
+      <div>Median ATAR: <strong>${s.vce2026.MedianAtar ?? "â€”"}</strong> Â· Median Score: <strong>${s.vce2026.MedianScore ?? "â€”"}</strong> Â· 40+: <strong>${s.vce2026.Pct40Plus != null ? s.vce2026.Pct40Plus + "%" : "â€”"}</strong></div>
+      <div style="font-size:12px;color:#1e40af;margin-top:4px;">ATAR 90+: ${s.vce2026.Atar90Plus != null ? s.vce2026.Atar90Plus + "%" : "â€”"} Â· ATAR 95+: ${s.vce2026.Atar95Plus != null ? s.vce2026.Atar95Plus + "%" : "â€”"} Â· ATAR 99+: ${s.vce2026.Atar99Plus != null ? s.vce2026.Atar99Plus + "%" : "â€”"}</div>
     </div>` : "";
 
   document.getElementById("dossierContent").innerHTML = `
@@ -1414,24 +1433,24 @@ function openDossier(id) {
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted);">
           ${sectorBadge(s)}
           <span>${esc(s.address || "")}, ${esc(s.suburb)} VIC ${esc(s.postcode || "")}</span>
-          <span>· ${esc(s.lga || "")}</span>
-          ${s.phone ? `<span>· ${esc(s.phone)}</span>` : ""}
+          <span>Â· ${esc(s.lga || "")}</span>
+          ${s.phone ? `<span>Â· ${esc(s.phone)}</span>` : ""}
         </div>
       </div>
-      <button class="btn" onclick="closeModal()">Close ✕</button>
+      <button class="btn" onclick="closeModal()">Close âœ•</button>
     </div>
 
     <div class="modal-grid">
       <div class="box">
         <h4>Key Scores &amp; Profile</h4>
-        <div>Composite Score: <strong>${s.compositeScore ?? "—"}</strong> · Value Index: <strong>${s.valueIndex ?? "—"}</strong></div>
+        <div>Composite Score: <strong>${s.compositeScore ?? "â€”"}</strong> Â· Value Index: <strong>${s.valueIndex ?? "â€”"}</strong></div>
         <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">${esc(getValueIndexBasis(s))}${s.valueIndexBase != null && !s.housingAdjustmentApplied ? ` Fee-only baseline: ${s.valueIndexBase}.` : ""}</div>
-        <div>${s.suburbHousePriceProxySuburb ? `Nearby-suburb house-price proxy for ${esc(s.suburb)}` : "School-suburb median house price"}: <strong>${s.suburbHousePriceMedian != null ? fmtMoney(s.suburbHousePriceMedian) : "Not reported"}</strong>${s.suburbHousePriceMedian != null ? ` · Reported for ${esc(s.suburbHousePriceProxySuburb || s.suburb)}${s.suburbHousePriceProxyDistanceKm != null ? ` (${s.suburbHousePriceProxyDistanceKm} km away)` : ""} · ${s.suburbHousePriceSales ?? "—"} reported sales · ${esc(s.suburbHousePricePeriod || "")}` : ""}</div>
-        <div>S360 Holistic Rating: <strong>${s.s360Score != null ? s.s360Score + "%" : "—"}</strong></div>
-        <div>Gender: <strong>${esc(s.gender)}</strong> · Affiliation: <strong>${esc(s.affiliation)}</strong></div>
-        <div>Entry: <strong>${esc(s.entryType)}</strong> · Distance: <strong>${s.distanceKm ?? "—"} km</strong> from ${esc(HOME.name)}</div>
-        <div style="margin-top:6px;">Cohort (${s.vcaaYear}): <strong>${s.cohortSize ?? "—"}</strong> (${esc(s.cohortReliability)}) · Studies Offered: <strong>${s.studiesCount ?? "—"}</strong></div>
-        <div>Pathways: IB <strong>${s.offersIB ? "Yes" : "No"}</strong> · VCE VM <strong>${s.offersVM ? "Yes" : "No"}</strong> · VET Certs: <strong>${s.vetCertCount ?? 0}</strong> · Uni Ext (HES): <strong>${s.hesCount ?? 0}</strong></div>
+        <div>${s.suburbHousePriceProxySuburb ? `Nearby-suburb house-price proxy for ${esc(s.suburb)}` : "School-suburb median house price"}: <strong>${s.suburbHousePriceMedian != null ? fmtMoney(s.suburbHousePriceMedian) : "Not reported"}</strong>${s.suburbHousePriceMedian != null ? ` Â· Reported for ${esc(s.suburbHousePriceProxySuburb || s.suburb)}${s.suburbHousePriceProxyDistanceKm != null ? ` (${s.suburbHousePriceProxyDistanceKm} km away)` : ""} Â· ${s.suburbHousePriceSales ?? "â€”"} reported sales Â· ${esc(s.suburbHousePricePeriod || "")}` : ""}</div>
+        <div>S360 Holistic Rating: <strong>${s.s360Score != null ? s.s360Score + "%" : "â€”"}</strong></div>
+        <div>Gender: <strong>${esc(s.gender)}</strong> Â· Affiliation: <strong>${esc(s.affiliation)}</strong></div>
+        <div>Entry: <strong>${esc(s.entryType)}</strong> Â· Distance: <strong>${s.distanceKm ?? "â€”"} km</strong> from ${esc(HOME.name)}</div>
+        <div style="margin-top:6px;">Cohort (${s.vcaaYear}): <strong>${s.cohortSize ?? "â€”"}</strong> (${esc(s.cohortReliability)}) Â· Studies Offered: <strong>${s.studiesCount ?? "â€”"}</strong></div>
+        <div>Pathways: IB <strong>${s.offersIB ? "Yes" : "No"}</strong> Â· VCE VM <strong>${s.offersVM ? "Yes" : "No"}</strong> Â· VET Certs: <strong>${s.vetCertCount ?? 0}</strong> Â· Uni Ext (HES): <strong>${s.hesCount ?? 0}</strong></div>
         ${s.loteLanguages?.length ? `<div style="margin-top:5px;font-size:12px;"><strong>Languages (LOTE):</strong> ${esc(s.loteLanguages.join(", "))}</div>` : ""}
         ${s.extensionPrograms?.length ? `<div style="margin-top:4px;font-size:12px;"><strong>Extension:</strong> ${esc(s.extensionPrograms.join(", "))}</div>` : ""}
       </div>
@@ -1441,8 +1460,8 @@ function openDossier(id) {
         <div>Year 12 Fee (2026): <strong>${fee12}</strong></div>
         <div>Year 7 Fee (2026): <strong>${fee7}</strong></div>
         <div>Boarding Fee: <strong>${s.boardingFee ? fmtMoney(s.boardingFee) + "/yr" : (s.boardingAvailable ? "Available" : "Day school")}</strong></div>
-        <div>Est. 6-Yr Tuition (Yr 7–12): <strong>${sixYrEst}</strong></div>
-        <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Source: ${esc(s.feeSource || "Not in fee directory — verify on school site")}${s.feeCheckedDate ? " (checked " + esc(s.feeCheckedDate) + ")" : ""}</div>
+        <div>Est. 6-Yr Tuition (Yr 7â€“12): <strong>${sixYrEst}</strong></div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Source: ${esc(s.feeSource || "Not in fee directory â€” verify on school site")}${s.feeCheckedDate ? " (checked " + esc(s.feeCheckedDate) + ")" : ""}</div>
       </div>
 
       <div class="box">
@@ -1474,11 +1493,11 @@ function openDossier(id) {
         <label style="font-size:12px;font-weight:600;">Personal Rating:</label>
         <select id="noteRating">
           <option value="">Not rated</option>
-          <option value="5" ${noteObj.rating=="5"?"selected":""}>★★★★★ (5/5 Top Fit)</option>
-          <option value="4" ${noteObj.rating=="4"?"selected":""}>★★★★☆ (4/5 Strong)</option>
-          <option value="3" ${noteObj.rating=="3"?"selected":""}>★★★☆☆ (3/5 Backup)</option>
-          <option value="2" ${noteObj.rating=="2"?"selected":""}>★★☆☆☆ (2/5 Unsure)</option>
-          <option value="1" ${noteObj.rating=="1"?"selected":""}>★☆☆☆☆ (1/5 Pass)</option>
+          <option value="5" ${noteObj.rating=="5"?"selected":""}>â˜…â˜…â˜…â˜…â˜… (5/5 Top Fit)</option>
+          <option value="4" ${noteObj.rating=="4"?"selected":""}>â˜…â˜…â˜…â˜…â˜† (4/5 Strong)</option>
+          <option value="3" ${noteObj.rating=="3"?"selected":""}>â˜…â˜…â˜…â˜†â˜† (3/5 Backup)</option>
+          <option value="2" ${noteObj.rating=="2"?"selected":""}>â˜…â˜…â˜†â˜†â˜† (2/5 Unsure)</option>
+          <option value="1" ${noteObj.rating=="1"?"selected":""}>â˜…â˜†â˜†â˜†â˜† (1/5 Pass)</option>
         </select>
         <label class="chk-row" style="margin:0;"><input type="checkbox" id="noteStar" ${noteObj.starred?"checked":""}/> Star in Shortlist</label>
       </div>
@@ -1537,7 +1556,7 @@ function renderAffordabilityPlanner() {
     performanceWeightInput && affordabilityWeightInput &&
       Number.isFinite(performanceWeight) && Number.isFinite(affordabilityWeight) &&
       performanceWeight >= 0 && affordabilityWeight >= 0 && valueWeight >= 0
-      ? `${performanceWeight}% performance · ${affordabilityWeight}% affordability · ${valueWeight}% value`
+      ? `${performanceWeight}% performance Â· ${affordabilityWeight}% affordability Â· ${valueWeight}% value`
       : "VCE and affordability weights must total no more than 100%.";
 
   const income = Number(document.getElementById("affordabilityIncome").value);
@@ -1684,7 +1703,7 @@ function renderAffordabilityPlanner() {
   const rows = shown.map((option, index) => {
     const s = option.school;
     const annualShare = option.annualCost / income * 100;
-    const distanceCell = `<td>${s.distanceKm == null ? "—" : `${Number(s.distanceKm).toFixed(1)} km`}</td>`;
+    const distanceCell = `<td>${s.distanceKm == null ? "â€”" : `${Number(s.distanceKm).toFixed(1)} km`}</td>`;
     const costCell = isMortgage
       ? `${fmtMoney(option.monthlyPayment)}/mo <span class="planner-help">(${fmtMoney(option.annualCost)}/yr)</span>`
       : fmtMoney(option.annualCost);
@@ -1696,10 +1715,10 @@ function renderAffordabilityPlanner() {
       : "";
     return `<tr>
       <td>${index + 1}</td>
-      <td><a href="#" onclick="openDossier('${esc(s.id)}');return false;">${esc(s.name)}</a><div class="planner-help">${esc(s.sector)} · ${esc(s.suburb || "")}</div></td>
+      <td><a href="#" onclick="openDossier('${esc(s.id)}');return false;">${esc(s.name)}</a><div class="planner-help">${esc(s.sector)} Â· ${esc(s.suburb || "")}</div></td>
       ${distanceCell}
       <td>${Number(s.compositeScore).toFixed(1)}</td>
-      <td>${s.medianScore == null ? "—" : Number(s.medianScore).toFixed(1)}</td>
+      <td>${s.medianScore == null ? "â€”" : Number(s.medianScore).toFixed(1)}</td>
       <td>${Number(s.valueIndex).toFixed(2)}</td>
       ${priceCell}
       <td>${costCell}</td>
@@ -1776,7 +1795,7 @@ function renderCharts() {
       },
       scales: {
         x: { title: { display: true, text: "Annual Tuition Fee ($ AUD)" } },
-        y: { title: { display: true, text: "Composite Score (0–100)" } }
+        y: { title: { display: true, text: "Composite Score (0â€“100)" } }
       }
     }
   });
@@ -1847,32 +1866,32 @@ function renderCompare() {
     return;
   }
   const fields = [
-    ["Sector & Entry", s => `${esc(s.sector)} · ${esc(s.entryType)}`],
-    ["Gender & Affiliation", s => `${esc(s.gender)} · ${esc(s.affiliation)}`],
+    ["Sector & Entry", s => `${esc(s.sector)} Â· ${esc(s.entryType)}`],
+    ["Gender & Affiliation", s => `${esc(s.gender)} Â· ${esc(s.affiliation)}`],
     ["Location", s => `${esc(s.suburb)} ${esc(s.postcode || "")} (${esc(s.lga || "")})`],
-    ["Distance from Home", s => s.distanceKm != null ? s.distanceKm + " km" : "—"],
-    ["Composite Score", s => `<strong>${s.compositeScore ?? "—"}</strong>`],
-    ["Value-for-Money Index", s => `<strong>${s.valueIndex ?? "—"}</strong>`],
-    ["House-Price Basis", s => s.suburbHousePriceMedian != null ? `${fmtMoney(s.suburbHousePriceMedian)} · ${esc(s.suburbHousePriceProxySuburb ? `Proxy from ${s.suburbHousePriceProxySuburb} (${s.suburbHousePriceProxyDistanceKm ?? "nearby"} km)` : s.suburb)} · ${esc(s.suburbHousePricePeriod || "")}` : "Not reported"],
+    ["Distance from Home", s => s.distanceKm != null ? s.distanceKm + " km" : "â€”"],
+    ["Composite Score", s => `<strong>${s.compositeScore ?? "â€”"}</strong>`],
+    ["Value-for-Money Index", s => `<strong>${s.valueIndex ?? "â€”"}</strong>`],
+    ["House-Price Basis", s => s.suburbHousePriceMedian != null ? `${fmtMoney(s.suburbHousePriceMedian)} Â· ${esc(s.suburbHousePriceProxySuburb ? `Proxy from ${s.suburbHousePriceProxySuburb} (${s.suburbHousePriceProxyDistanceKm ?? "nearby"} km)` : s.suburb)} Â· ${esc(s.suburbHousePricePeriod || "")}` : "Not reported"],
     ["Value Index Basis", s => esc(getValueIndexBasis(s))],
-    ["Schools360 Holistic Rating", s => s.s360Score != null ? s.s360Score + "%" : "—"],
-    ["VCAA Median Score (" + (DATA.meta?.latestVcaaYear || 2025) + ")", s => `<strong>${s.medianScore ?? "—"}</strong> (4-yr Δ: ${s.medianTrend4Yr ?? "—"})`],
-    ["VCAA 40+ Study Scores %", s => s.pct40Plus != null ? s.pct40Plus + "%" : "—"],
-    ["2026 Early ATAR Release", s => s.vce2026 ? `Med ATAR ${s.vce2026.MedianAtar ?? "—"} (90+: ${s.vce2026.Atar90Plus ?? "—"}%)` : "—"],
-    ["VCE Cohort Size", s => `${s.cohortSize ?? "—"} (${esc(s.cohortReliability)})`],
-    ["Subject Breadth", s => `${s.studiesCount ?? "—"} VCE/VM/VET studies`],
-    ["VTAC Uni Pipeline %", s => s.vtacPct != null ? s.vtacPct + "%" : "—"],
-    ["VCE Completion %", s => s.completionPct != null ? s.completionPct + "%" : "—"],
-    ["IB / VCE VM / HES", s => `IB: ${s.offersIB?"Yes":"No"} · VM: ${s.offersVM?"Yes":"No"} · HES: ${s.hesCount??0}`],
+    ["Schools360 Holistic Rating", s => s.s360Score != null ? s.s360Score + "%" : "â€”"],
+    ["VCAA Median Score (" + (DATA.meta?.latestVcaaYear || 2025) + ")", s => `<strong>${s.medianScore ?? "â€”"}</strong> (4-yr Î”: ${s.medianTrend4Yr ?? "â€”"})`],
+    ["VCAA 40+ Study Scores %", s => s.pct40Plus != null ? s.pct40Plus + "%" : "â€”"],
+    ["2026 Early ATAR Release", s => s.vce2026 ? `Med ATAR ${s.vce2026.MedianAtar ?? "â€”"} (90+: ${s.vce2026.Atar90Plus ?? "â€”"}%)` : "â€”"],
+    ["VCE Cohort Size", s => `${s.cohortSize ?? "â€”"} (${esc(s.cohortReliability)})`],
+    ["Subject Breadth", s => `${s.studiesCount ?? "â€”"} VCE/VM/VET studies`],
+    ["VTAC Uni Pipeline %", s => s.vtacPct != null ? s.vtacPct + "%" : "â€”"],
+    ["VCE Completion %", s => s.completionPct != null ? s.completionPct + "%" : "â€”"],
+    ["IB / VCE VM / HES", s => `IB: ${s.offersIB?"Yes":"No"} Â· VM: ${s.offersVM?"Yes":"No"} Â· HES: ${s.hesCount??0}`],
     ["Year 12 Tuition Fee (2026)", s => s.sector==="Government" ? "$0 compulsory" : fmtMoney(s.year12Fee)],
     ["Year 7 Tuition Fee (2026)", s => s.sector==="Government" ? "$0 compulsory" : fmtMoney(s.year7Fee)],
-    ["Est. 6-Year Tuition", s => (s.year7Fee && s.year12Fee) ? fmtMoney(((s.year7Fee+s.year12Fee)/2)*6) : (s.sector==="Government" ? "~$2k–$10k vol." : "—")],
-    ["LOTE Languages", s => s.loteLanguages?.length ? esc(s.loteLanguages.join(", ")) : "—"],
+    ["Est. 6-Year Tuition", s => (s.year7Fee && s.year12Fee) ? fmtMoney(((s.year7Fee+s.year12Fee)/2)*6) : (s.sector==="Government" ? "~$2kâ€“$10k vol." : "â€”")],
+    ["LOTE Languages", s => s.loteLanguages?.length ? esc(s.loteLanguages.join(", ")) : "â€”"],
     ["Consideration Points", s => (s.considerations || []).map(c => `<span class="badge b-neutral" style="margin:1px;">${esc(c)}</span>`).join(" ")],
-    ["My Notes", s => esc(state.notes[s.id]?.text || "—")]
+    ["My Notes", s => esc(state.notes[s.id]?.text || "â€”")]
   ];
 
-  const head = `<tr><th>Metric / Consideration</th>${list.map(s => `<th><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><a href="#" onclick="openDossier('${esc(s.id)}');return false;">${esc(s.name)}</a><button class="btn btn-sm" onclick="toggleCompare('${esc(s.id)}')">✕</button></div></th>`).join("")}</tr>`;
+  const head = `<tr><th>Metric / Consideration</th>${list.map(s => `<th><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><a href="#" onclick="openDossier('${esc(s.id)}');return false;">${esc(s.name)}</a><button class="btn btn-sm" onclick="toggleCompare('${esc(s.id)}')">âœ•</button></div></th>`).join("")}</tr>`;
   const body = fields.map(([lbl, fn]) => `<tr><th>${esc(lbl)}</th>${list.map(s => `<td>${fn(s)}</td>`).join("")}</tr>`).join("");
   box.innerHTML = `<table class="compare-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
 }
@@ -1940,7 +1959,7 @@ document.addEventListener("keydown", (e) => {
 (function init() {
   const m = DATA.meta || {};
   document.getElementById("metaSubtitle").textContent =
-    `${ALL_SCHOOLS.length} Melbourne VCE schools · VCAA ${(m.vcaaYears || []).join(", ")} · Generated ${(m.generatedAt || "").slice(0,16).replace("T"," ")}`;
+    `${ALL_SCHOOLS.length} Melbourne VCE schools Â· VCAA ${(m.vcaaYears || []).join(", ")} Â· Generated ${(m.generatedAt || "").slice(0,16).replace("T"," ")}`;
   buildSearchCatalog();
   updateCompareBadges();
   syncMultiGroupUI();
@@ -1951,3 +1970,4 @@ document.addEventListener("keydown", (e) => {
 </script>
 </body>
 </html>
+

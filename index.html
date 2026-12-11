@@ -1,4 +1,42 @@
 <!doctype html>
-<meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=dashboard.html">
-<script>location.replace("dashboard.html");</script>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VCE School Dashboard</title>
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const forcedView = params.get("view");
+      if (["desktop", "tablet", "mobile"].includes(forcedView)) {
+        const target = forcedView === "desktop"
+          ? "dashboard.html"
+          : "dashboard-" + forcedView + ".html";
+        location.replace(target + location.search + location.hash);
+        return;
+      }
+
+      const ua = navigator.userAgent || "";
+      const width = window.innerWidth || document.documentElement.clientWidth;
+      const phoneUa = /Android.*Mobile|iPhone|iPod|BlackBerry|Opera Mini|IEMobile|Windows Phone/i.test(ua);
+      const tabletUa = /iPad|Android(?!.*Mobile)|Tablet|Silk|Kindle|Nexus (7|9|10)/i.test(ua);
+
+      let target;
+      if (phoneUa || width < 768) {
+        target = "dashboard-mobile.html";
+      } else if (tabletUa || (width >= 768 && width <= 1024)) {
+        target = "dashboard-tablet.html";
+      } else {
+        target = "dashboard.html";
+      }
+
+      location.replace(target + location.search + location.hash);
+    }());
+  </script>
+</head>
+<body>
+  <noscript>
+    <meta http-equiv="refresh" content="0; url=dashboard.html">
+  </noscript>
+</body>
+</html>
