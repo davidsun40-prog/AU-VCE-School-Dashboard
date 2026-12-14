@@ -22,7 +22,7 @@
                                  "Official School Website Links (GoodSchoolsGuide and Schools360 profiles)",
                                  "Valuer General Victoria Victorian Property Sales Report (Median House by Suburb Quarterly; March 2026 Quarter; CC BY 4.0)"
                              ],
-                 "generatedAt":  "2026-12-14T02:01:28+11:00",
+                 "generatedAt":  "2026-12-15T02:01:29+11:00",
                  "housePriceData":  {
                                         "source":  "Victorian Property Sales Report - Median House by Suburb Quarterly",
                                         "benchmarkMedian":  1066250,
@@ -16321,10 +16321,18 @@
                                                      "vtac":  70.3
                                                  }
                                     },
-                        "vce2026":  null,
+                        "vce2026":  {
+                                        "MedianAtar":  72,
+                                        "Atar95Plus":  null,
+                                        "Pct40Plus":  null,
+                                        "Atar99Plus":  null,
+                                        "Atar90Plus":  null,
+                                        "Source":  "School social media post",
+                                        "MedianScore":  null
+                                    },
                         "s360Score":  null,
                         "s360RankMelb":  null,
-                        "s360Url":  null,
+                        "s360Url":  "https://www.schools-360.com.au/schools/marcellin-college-bulleen-vic",
                         "s360Pillars":  null,
                         "s360Summary":  null,
                         "goodSchoolsUrl":  "https://www.goodschools.com.au/compare-schools/in-bulleen-3105/marcellin-college",
@@ -16363,7 +16371,7 @@
                                       "goodSchools":  "https://www.goodschools.com.au/compare-schools/in-bulleen-3105/marcellin-college",
                                       "mySchool":  "https://www.myschool.edu.au/school-search?SchoolName=Marcellin%20College",
                                       "googleReviews":  "https://www.google.com/maps/search/?api=1\u0026query=Marcellin%20College%20Bulleen%20VIC",
-                                      "schools360":  null,
+                                      "schools360":  "https://www.schools-360.com.au/schools/marcellin-college-bulleen-vic",
                                       "findMySchool":  "https://www.findmyschool.vic.gov.au/"
                                   }
                     },
@@ -17023,10 +17031,18 @@
                                                      "vtac":  70.2
                                                  }
                                     },
-                        "vce2026":  null,
+                        "vce2026":  {
+                                        "MedianAtar":  null,
+                                        "Atar95Plus":  null,
+                                        "Pct40Plus":  null,
+                                        "Atar99Plus":  null,
+                                        "Atar90Plus":  14,
+                                        "Source":  "School release",
+                                        "MedianScore":  31
+                                    },
                         "s360Score":  null,
                         "s360RankMelb":  null,
-                        "s360Url":  null,
+                        "s360Url":  "https://www.schools-360.com.au/schools/salesian-college-chadstone-chadstone-vic",
                         "s360Pillars":  null,
                         "s360Summary":  null,
                         "goodSchoolsUrl":  "https://www.goodschools.com.au/compare-schools/in-chadstone-3148/salesian-college-chadstone",
@@ -17065,7 +17081,7 @@
                                       "goodSchools":  "https://www.goodschools.com.au/compare-schools/in-chadstone-3148/salesian-college-chadstone",
                                       "mySchool":  "https://www.myschool.edu.au/school-search?SchoolName=Salesian%20College",
                                       "googleReviews":  "https://www.google.com/maps/search/?api=1\u0026query=Salesian%20College%20Chadstone%20VIC",
-                                      "schools360":  null,
+                                      "schools360":  "https://www.schools-360.com.au/schools/salesian-college-chadstone-chadstone-vic",
                                       "findMySchool":  "https://www.findmyschool.vic.gov.au/"
                                   }
                     },
