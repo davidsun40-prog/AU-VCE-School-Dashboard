@@ -22,7 +22,7 @@
                                  "Official School Website Links (GoodSchoolsGuide and Schools360 profiles)",
                                  "Valuer General Victoria Victorian Property Sales Report (Median House by Suburb Quarterly; March 2026 Quarter; CC BY 4.0)"
                              ],
-                 "generatedAt":  "2026-12-15T02:01:29+11:00",
+                 "generatedAt":  "2026-12-16T02:01:57+11:00",
                  "housePriceData":  {
                                         "source":  "Victorian Property Sales Report - Median House by Suburb Quarterly",
                                         "benchmarkMedian":  1066250,
@@ -20368,10 +20368,18 @@
                                                      "vtac":  79.2
                                                  }
                                     },
-                        "vce2026":  null,
+                        "vce2026":  {
+                                        "MedianAtar":  null,
+                                        "Atar95Plus":  null,
+                                        "Pct40Plus":  4.5,
+                                        "Atar99Plus":  null,
+                                        "Atar90Plus":  10.8,
+                                        "Source":  "School release",
+                                        "MedianScore":  30
+                                    },
                         "s360Score":  null,
                         "s360RankMelb":  null,
-                        "s360Url":  null,
+                        "s360Url":  "https://www.schools-360.com.au/schools/loyola-college-watsonia-vic",
                         "s360Pillars":  null,
                         "s360Summary":  null,
                         "goodSchoolsUrl":  "https://www.goodschools.com.au/compare-schools/in-watsonia-3087/loyola-college",
@@ -20409,7 +20417,7 @@
                                       "goodSchools":  "https://www.goodschools.com.au/compare-schools/in-watsonia-3087/loyola-college",
                                       "mySchool":  "https://www.myschool.edu.au/school-search?SchoolName=Loyola%20College",
                                       "googleReviews":  "https://www.google.com/maps/search/?api=1\u0026query=Loyola%20College%20Watsonia%20VIC",
-                                      "schools360":  null,
+                                      "schools360":  "https://www.schools-360.com.au/schools/loyola-college-watsonia-vic",
                                       "findMySchool":  "https://www.findmyschool.vic.gov.au/"
                                   }
                     },
