@@ -22,7 +22,7 @@
                                  "Official School Website Links (GoodSchoolsGuide and Schools360 profiles)",
                                  "Valuer General Victoria Victorian Property Sales Report (Median House by Suburb Quarterly; March 2026 Quarter; CC BY 4.0)"
                              ],
-                 "generatedAt":  "2026-12-16T02:01:57+11:00",
+                 "generatedAt":  "2026-12-17T02:01:40+11:00",
                  "housePriceData":  {
                                         "source":  "Victorian Property Sales Report - Median House by Suburb Quarterly",
                                         "benchmarkMedian":  1066250,
@@ -13692,10 +13692,18 @@
                                                      "vtac":  87.5
                                                  }
                                     },
-                        "vce2026":  null,
+                        "vce2026":  {
+                                        "MedianAtar":  77.15,
+                                        "Atar95Plus":  null,
+                                        "Pct40Plus":  null,
+                                        "Atar99Plus":  null,
+                                        "Atar90Plus":  14.8,
+                                        "Source":  "School social media post",
+                                        "MedianScore":  null
+                                    },
                         "s360Score":  null,
                         "s360RankMelb":  null,
-                        "s360Url":  null,
+                        "s360Url":  "https://www.schools-360.com.au/schools/our-lady-of-mercy-college-heidelberg-vic",
                         "s360Pillars":  null,
                         "s360Summary":  null,
                         "goodSchoolsUrl":  "https://www.goodschools.com.au/compare-schools/in-heidelberg-3084/our-lady-of-mercy-college",
@@ -13734,7 +13742,7 @@
                                       "goodSchools":  "https://www.goodschools.com.au/compare-schools/in-heidelberg-3084/our-lady-of-mercy-college",
                                       "mySchool":  "https://www.myschool.edu.au/school-search?SchoolName=Our%20Lady%20of%20Mercy%20College",
                                       "googleReviews":  "https://www.google.com/maps/search/?api=1\u0026query=Our%20Lady%20of%20Mercy%20College%20Heidelberg%20VIC",
-                                      "schools360":  null,
+                                      "schools360":  "https://www.schools-360.com.au/schools/our-lady-of-mercy-college-heidelberg-vic",
                                       "findMySchool":  "https://www.findmyschool.vic.gov.au/"
                                   }
                     },
@@ -17516,10 +17524,18 @@
                                                      "vtac":  84.2
                                                  }
                                     },
-                        "vce2026":  null,
+                        "vce2026":  {
+                                        "MedianAtar":  72.1,
+                                        "Atar95Plus":  null,
+                                        "Pct40Plus":  6.4,
+                                        "Atar99Plus":  null,
+                                        "Atar90Plus":  14,
+                                        "Source":  "School social media post",
+                                        "MedianScore":  null
+                                    },
                         "s360Score":  null,
                         "s360RankMelb":  null,
-                        "s360Url":  null,
+                        "s360Url":  "https://www.schools-360.com.au/schools/mercy-college-coburg-north-vic",
                         "s360Pillars":  null,
                         "s360Summary":  null,
                         "goodSchoolsUrl":  "https://www.goodschools.com.au/compare-schools/in-coburg-3058/mercy-college",
@@ -17557,7 +17573,7 @@
                                       "goodSchools":  "https://www.goodschools.com.au/compare-schools/in-coburg-3058/mercy-college",
                                       "mySchool":  "https://www.myschool.edu.au/school-search?SchoolName=Mercy%20College",
                                       "googleReviews":  "https://www.google.com/maps/search/?api=1\u0026query=Mercy%20College%20Coburg%20VIC",
-                                      "schools360":  null,
+                                      "schools360":  "https://www.schools-360.com.au/schools/mercy-college-coburg-north-vic",
                                       "findMySchool":  "https://www.findmyschool.vic.gov.au/"
                                   }
                     },
