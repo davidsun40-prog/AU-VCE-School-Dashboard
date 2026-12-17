@@ -22,7 +22,7 @@
                                  "Official School Website Links (GoodSchoolsGuide and Schools360 profiles)",
                                  "Valuer General Victoria Victorian Property Sales Report (Median House by Suburb Quarterly; March 2026 Quarter; CC BY 4.0)"
                              ],
-                 "generatedAt":  "2026-12-17T02:01:40+11:00",
+                 "generatedAt":  "2026-12-18T02:05:03+11:00",
                  "housePriceData":  {
                                         "source":  "Victorian Property Sales Report - Median House by Suburb Quarterly",
                                         "benchmarkMedian":  1066250,
@@ -2934,7 +2934,7 @@
                                         },
                         "s360Summary":  null,
                         "goodSchoolsUrl":  "https://www.goodschools.com.au/compare-schools/in-canterbury-3126/camberwell-girls-grammar-school",
-                        "websiteUrl":  "https://www.camhigh.vic.edu.au/",
+                        "websiteUrl":  "https://www.cggs.vic.edu.au/",
                         "year12Fee":  29680,
                         "year7Fee":  26780,
                         "boardingFee":  null,
@@ -2947,13 +2947,18 @@
                         "suburbHousePriceProxyDistanceKm":  null,
                         "loteLanguages":  [
                                               "Chinese",
-                                              "French"
+                                              "English as a second language",
+                                              "French",
+                                              "German"
                                           ],
                         "extensionPrograms":  [
+                                                  "Accelerated learning",
+                                                  "Academic Extension Programs",
+                                                  "Debating",
                                                   "Music"
                                               ],
                         "acceptsInternational":  true,
-                        "cricosCode":  "00861K",
+                        "cricosCode":  "00141J",
                         "boardingAvailable":  true,
                         "uniformCompulsory":  true,
                         "compositeScore":  80.8,
@@ -4115,7 +4120,7 @@
                                         },
                         "s360Summary":  null,
                         "goodSchoolsUrl":  "https://www.goodschools.com.au/compare-schools/in-kew-3101/trinity-grammar-school-kew",
-                        "websiteUrl":  "https://www.tlc.vic.edu.au/",
+                        "websiteUrl":  "https://www.trinity.vic.edu.au/",
                         "year12Fee":  44984,
                         "year7Fee":  43064,
                         "boardingFee":  null,
@@ -4127,13 +4132,19 @@
                         "suburbHousePriceProxySuburb":  null,
                         "suburbHousePriceProxyDistanceKm":  null,
                         "loteLanguages":  [
-                                              "Italian"
+                                              "Chinese",
+                                              "English as a second language",
+                                              "French",
+                                              "German",
+                                              "Latin"
                                           ],
                         "extensionPrograms":  [
+                                                  "Accelerated learning",
+                                                  "Debating",
                                                   "Music"
                                               ],
-                        "acceptsInternational":  null,
-                        "cricosCode":  null,
+                        "acceptsInternational":  true,
+                        "cricosCode":  "00350M",
                         "boardingAvailable":  true,
                         "uniformCompulsory":  true,
                         "compositeScore":  77.8,
@@ -5676,7 +5687,7 @@
                                         },
                         "s360Summary":  null,
                         "goodSchoolsUrl":  "https://www.goodschools.com.au/compare-schools/in-mentone-3194/mentone-grammar",
-                        "websiteUrl":  "https://www.mgsc.vic.edu.au/",
+                        "websiteUrl":  "https://www.mentonegrammar.net/?utm_source=GoodSchoolsGuide\u0026utm_medium=GoodSchoolsGuideLink",
                         "year12Fee":  32598,
                         "year7Fee":  30155,
                         "boardingFee":  null,
@@ -5688,16 +5699,14 @@
                         "suburbHousePriceProxySuburb":  null,
                         "suburbHousePriceProxyDistanceKm":  null,
                         "loteLanguages":  [
-                                              "English as a second language",
-                                              "French",
-                                              "Japanese"
+                                              "Chinese",
+                                              "German"
                                           ],
                         "extensionPrograms":  [
-                                                  "Accelerated learning",
                                                   "Music"
                                               ],
-                        "acceptsInternational":  true,
-                        "cricosCode":  "00861K",
+                        "acceptsInternational":  null,
+                        "cricosCode":  null,
                         "boardingAvailable":  true,
                         "uniformCompulsory":  true,
                         "compositeScore":  73.5,
