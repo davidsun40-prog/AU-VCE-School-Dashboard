@@ -22,7 +22,7 @@
                                  "Official School Website Links (GoodSchoolsGuide and Schools360 profiles)",
                                  "Valuer General Victoria Victorian Property Sales Report (Median House by Suburb Quarterly; March 2026 Quarter; CC BY 4.0)"
                              ],
-                 "generatedAt":  "2026-12-21T02:01:30+11:00",
+                 "generatedAt":  "2026-12-22T02:01:28+11:00",
                  "housePriceData":  {
                                         "source":  "Victorian Property Sales Report - Median House by Suburb Quarterly",
                                         "benchmarkMedian":  1066250,
